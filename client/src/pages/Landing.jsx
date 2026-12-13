@@ -300,11 +300,6 @@ export default function Landing() {
     <div ref={rootRef} className="min-h-screen bg-white font-body text-navy-800 overflow-x-clip">
       {/* ═══ Navbar pill navy — selalu terlihat, area sekitarnya blur ═══ */}
       <header className="fixed top-3 inset-x-0 z-50">
-        {/* zona pudar di bawah navbar: gradasi biasa (bukan backdrop-blur) agar scroll tetap ringan */}
-        <div
-          className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-blue-50/80 to-blue-50/0 pointer-events-none"
-          aria-hidden="true"
-        />
         <div
           className="relative px-4"
         >
