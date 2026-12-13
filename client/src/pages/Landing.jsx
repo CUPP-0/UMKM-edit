@@ -436,7 +436,6 @@ export default function Landing() {
         </div>
         </div>
       </header>
-      <div className="h-24" aria-hidden="true" />
       <div ref={arriveRef} className="fixed top-16 inset-x-0 h-[3px] bg-yellow-500 origin-left z-40 pointer-events-none invisible" aria-hidden="true" />
 
       {/* ═══ Hero: teks + kolase foto UMKM ═══ */}
