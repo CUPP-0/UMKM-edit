@@ -98,7 +98,33 @@ export default function Landing() {
   // navbar pill → kotak penuh: toggle kelas + transisi CSS 700ms easeOutQuint (pola quran.nu.or.id).
   // radius pakai 32px riil (bukan 999 yang di-clamp browser) agar seluruh durasi terlihat beranimasi
   const [scrolled, setScrolled] = useState(false);
+  const [navOnBlue, setNavOnBlue] = useState(false);
   useMotionValueEvent(scrollY, 'change', (v) => setScrolled((s) => (s ? v > 8 : v > 24)));
+
+  useEffect(() => {
+    const updateNavTheme = () => {
+      const x = Math.min(window.innerWidth - 2, Math.max(2, window.innerWidth / 2));
+      let el = document.elementFromPoint(x, Math.min(window.innerHeight - 2, 92));
+      let dark = false;
+      while (el && el !== document.documentElement) {
+        const bg = getComputedStyle(el).backgroundColor;
+        const m = bg.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+        if (m && (+m[1] + +m[2] + +m[3]) > 0) {
+          dark = (0.2126 * +m[1] + 0.7152 * +m[2] + 0.0722 * +m[3]) < 105;
+          break;
+        }
+        el = el.parentElement;
+      }
+      setNavOnBlue(dark);
+    };
+    updateNavTheme();
+    window.addEventListener('scroll', updateNavTheme, { passive: true });
+    window.addEventListener('resize', updateNavTheme);
+    return () => {
+      window.removeEventListener('scroll', updateNavTheme);
+      window.removeEventListener('resize', updateNavTheme);
+    };
+  }, []);
 
   // detail usaha yang dibuka dari kartu "Lagi rame"
   const [selected, setSelected] = useState(null);
@@ -273,25 +299,23 @@ export default function Landing() {
   return (
     <div ref={rootRef} className="min-h-screen bg-white font-body text-navy-800 overflow-x-clip">
       {/* ═══ Navbar pill navy — selalu terlihat, area sekitarnya blur ═══ */}
-      <header className="sticky top-0 z-50">
+      <header className="fixed top-3 inset-x-0 z-50">
         {/* zona pudar di bawah navbar: gradasi biasa (bukan backdrop-blur) agar scroll tetap ringan */}
         <div
           className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-blue-50/80 to-blue-50/0 pointer-events-none"
           aria-hidden="true"
         />
         <div
-          className={`relative transition-all duration-700 ease-[cubic-bezier(0.23,1,0.32,1)] ${scrolled ? 'px-0 pt-0' : 'px-4 pt-3'}`}
+          className="relative px-4"
         >
         <nav
-          className={`mx-auto bg-navy-800 text-blue-50 pl-5 sm:pl-6 pr-2.5 h-16 flex items-center gap-3 sm:gap-8 shadow-xl shadow-navy-900/25 transition-all duration-700 ease-[cubic-bezier(0.23,1,0.32,1)] ${
-            scrolled ? 'max-w-[160rem] rounded-none' : 'max-w-6xl rounded-[32px]'
-          }`}
+          className={`mx-auto pl-5 sm:pl-6 pr-2.5 h-16 flex items-center gap-3 sm:gap-8 border transition-all duration-300 max-w-6xl rounded-[32px] shadow-xl ${navOnBlue ? 'bg-white text-navy-800 border-white shadow-black/15' : 'bg-navy-800 text-blue-50 border-navy-700 shadow-navy-900/25'}`}
         >
           <Link to="/" className="flex items-center gap-2 font-heading font-extrabold text-lg shrink-0">
             <span className="bg-yellow-500 text-navy-800 p-1.5 rounded-full"><MapPin size={17} /></span>
             <span>PesanLokal<span className="text-yellow-500">.</span></span>
           </Link>
-          <div className="hidden lg:flex items-center gap-7 text-sm font-semibold text-blue-300 mx-auto">
+          <div className={`hidden lg:flex items-center gap-7 text-sm font-semibold mx-auto transition-colors ${navOnBlue ? 'text-navy-600' : 'text-blue-300'}`}>
             {NAV_LINKS.map((l) => (l.to
               ? <Link key={l.label} to={l.to} data-scramble className="link-sweep hover:text-yellow-500 transition-colors">{l.label}</Link>
               : <a key={l.label} href={l.href} onClick={(e) => goSection(e, l.href)} data-scramble className="link-sweep inline-block hover:text-yellow-500 transition-colors">{l.label}</a>))}
@@ -303,13 +327,13 @@ export default function Landing() {
               aria-expanded={menuOpen}
               aria-controls="landing-menu"
               aria-label={menuOpen ? 'Tutup menu' : 'Buka menu'}
-              className="lg:hidden w-10 h-10 shrink-0 rounded-full border border-blue-300/40 text-blue-50 flex items-center justify-center hover:border-yellow-500 hover:text-yellow-500 transition-colors"
+              className={`lg:hidden w-10 h-10 shrink-0 rounded-full border flex items-center justify-center hover:border-yellow-500 hover:text-yellow-500 transition-colors ${navOnBlue ? 'border-navy-300 text-navy-800' : 'border-blue-300/40 text-blue-50'}`}
             >
               {menuOpen ? <X size={18} /> : <Menu size={18} />}
             </button>
             {!user && (
               <>
-                <Link to="/login" className="hidden sm:block text-sm font-bold text-blue-50 px-5 py-2.5 rounded-full border border-blue-300/40 hover:border-yellow-500 hover:text-yellow-500 transition-colors">
+                <Link to="/login" className={`hidden sm:block text-sm font-bold px-5 py-2.5 rounded-full border hover:border-yellow-500 hover:text-yellow-500 transition-colors ${navOnBlue ? 'text-navy-800 border-navy-300' : 'text-blue-50 border-blue-300/40'}`}>
                   Masuk
                 </Link>
                 <MotionLink to="/register" whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.95 }} className="hidden sm:block bg-yellow-500 hover:bg-yellow-400 text-navy-800 text-sm font-heading font-bold px-5 py-2.5 rounded-full transition-colors">
@@ -393,7 +417,7 @@ export default function Landing() {
           ref={menuRef}
           id="landing-menu"
           style={{ display: 'none' }}
-          className="lg:hidden absolute left-4 right-4 top-[4.75rem] bg-navy-800 text-blue-50 rounded-[28px] p-3 shadow-2xl shadow-navy-900/40"
+          className={`lg:hidden absolute left-4 right-4 top-[4.75rem] rounded-[28px] p-3 shadow-2xl transition-colors ${navOnBlue ? 'bg-white text-navy-800 shadow-black/15 border border-blue-200' : 'bg-navy-800 text-blue-50 shadow-navy-900/40'}`}
         >
           <nav aria-label="Menu utama" className="flex flex-col">
             {NAV_LINKS.map((l, i) => {
@@ -417,6 +441,7 @@ export default function Landing() {
         </div>
         </div>
       </header>
+      <div className="h-24" aria-hidden="true" />
       <div ref={arriveRef} className="fixed top-16 inset-x-0 h-[3px] bg-yellow-500 origin-left z-40 pointer-events-none invisible" aria-hidden="true" />
 
       {/* ═══ Hero: teks + kolase foto UMKM ═══ */}
