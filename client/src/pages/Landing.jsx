@@ -16,7 +16,6 @@ import TrendingSection from '../components/landing/TrendingSection.jsx';
 import JourneySection from '../components/landing/JourneySection.jsx';
 import PhotoStory from '../components/landing/PhotoStory.jsx';
 import TrustSection from '../components/landing/TrustSection.jsx';
-import ScrollProgress from '../components/ui/ScrollProgress.jsx';
 import SiteFooter from '../components/landing/SiteFooter.jsx';
 import { SUGGESTIONS } from '../../../shared/smartSearch.mjs';
 
@@ -419,8 +418,6 @@ export default function Landing() {
         </div>
       </header>
       <div ref={arriveRef} className="fixed top-16 inset-x-0 h-[3px] bg-yellow-500 origin-left z-40 pointer-events-none invisible" aria-hidden="true" />
-
-      <ScrollProgress />
 
       {/* ═══ Hero: teks + kolase foto UMKM ═══ */}
       <section data-chapter="Beranda" className="relative overflow-hidden bg-blue-50">
