@@ -453,7 +453,7 @@ export default function Landing() {
           <span className="animate-float-slow absolute top-20 left-[40%] w-8 h-8 rounded-full border-2 border-yellow-500/35" />
           <span className="animate-float absolute bottom-52 left-[3%] w-5 h-5 rounded-full border-2 border-navy-500/15" />
         </div>
-        <div className="relative w-full max-w-7xl mx-auto px-5 py-24 lg:py-28 grid lg:grid-cols-2 gap-12 items-center">
+        <div className="relative w-full max-w-6xl mx-auto px-5 py-24 lg:py-28 grid lg:grid-cols-2 gap-12 items-center">
           <div>
             {/* tag seleksi ala Figma (ref: Olivia "Hello There!") */}
             <motion.div {...hero(0)} className="relative inline-block">
@@ -602,7 +602,7 @@ export default function Landing() {
       {/* ═══ Preview aplikasi — membesar mengikuti scroll (ref: video REDSUN) ═══ */}
       <section data-chapter="Peta" ref={demoRef} className="relative overflow-hidden bg-navy-900 py-16 lg:pt-24 lg:pb-10 lg:min-h-svh lg:flex lg:flex-col lg:justify-center">
         <div className="absolute inset-0 bg-[radial-gradient(55%_45%_at_50%_55%,rgba(74,144,217,.16),transparent)] pointer-events-none" aria-hidden="true" />
-        <div className="relative max-w-7xl mx-auto px-5">
+        <div className="relative max-w-6xl mx-auto px-5">
           <motion.div {...reveal} className="text-center max-w-xl mx-auto">
             <p className="text-xs font-bold uppercase tracking-widest text-yellow-500">Lihat cara kerjanya</p>
             <h2 data-split className="font-heading font-extrabold text-2xl sm:text-3xl text-blue-50 mt-3">
@@ -715,7 +715,7 @@ export default function Landing() {
       </section>
 
       {/* ═══ Kategori — grid ikon ═══ */}
-      <section data-chapter="Kategori" id="kategori" className="max-w-7xl mx-auto px-5 py-16">
+      <section data-chapter="Kategori" id="kategori" className="max-w-6xl mx-auto px-5 py-16">
         <motion.div {...reveal} className="flex items-end justify-between">
           <div>
             <SectionTag n="01" label="Kategori" />
@@ -770,7 +770,7 @@ export default function Landing() {
 
       {/* ═══ CTA ═══ */}
       <section data-chapter="Mulai" className="bg-blue-50 border-t border-blue-200">
-        <div className="max-w-7xl mx-auto px-5 py-16">
+        <div className="max-w-6xl mx-auto px-5 py-16">
         <motion.div {...reveal} className="relative overflow-hidden rounded-3xl">
           <img src={PHOTOS.mie} alt="" loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover" />
           <div className="absolute inset-0 bg-navy-900/80" />
@@ -798,7 +798,7 @@ export default function Landing() {
 
       {/* ═══ Newsletter band ═══ */}
       <section className="bg-blue-50 border-t border-blue-200">
-        <div data-reveal className="max-w-7xl mx-auto px-5 py-12 flex flex-col sm:flex-row items-center justify-between gap-6">
+        <div data-reveal className="max-w-6xl mx-auto px-5 py-12 flex flex-col sm:flex-row items-center justify-between gap-6">
           <div className="text-center sm:text-left">
             <h2 data-split className="font-heading font-extrabold text-xl">Dapatkan info promo di sekitarmu</h2>
             <p className="text-navy-500 text-sm mt-1">Seminggu sekali, langsung ke email. Tanpa spam.</p>
