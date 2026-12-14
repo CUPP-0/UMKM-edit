@@ -18,9 +18,13 @@ try {
     }
   }
 } catch (error) {
-  console.error('Migrasi PesanLokal gagal:', ['ADMIN_SEED_CONFIG', 'ADMIN_SEED_CONFLICT'].includes(error.code)
-    ? error.message
-    : error.cause?.code ?? error.code ?? error.name);
+  console.error('Migrasi PesanLokal gagal.');
+  console.error('Pesan:', error.message);
+  console.error('Kode:', error.code ?? error.cause?.code ?? error.name);
+  if (error.detail) console.error('Detail:', error.detail);
+  if (error.hint) console.error('Petunjuk:', error.hint);
+  if (error.position) console.error('Posisi query:', error.position);
+  if (error.where) console.error('Lokasi:', error.where);
   if (!pool && !process.env.DATABASE_URL && !process.env.MIGRATION_DATABASE_URL) {
     console.error('Isi DATABASE_URL atau MIGRATION_DATABASE_URL di server/.env.');
   }
