@@ -439,7 +439,7 @@ export default function Landing() {
       <div ref={arriveRef} className="fixed top-16 inset-x-0 h-[3px] bg-yellow-500 origin-left z-40 pointer-events-none invisible" aria-hidden="true" />
 
       {/* ═══ Hero: teks + kolase foto UMKM ═══ */}
-      <section data-chapter="Beranda" className="relative overflow-hidden bg-blue-50">
+      <section data-chapter="Beranda" className="relative min-h-screen flex items-center overflow-hidden bg-blue-50">
         {/* gelembung dekoratif (ref: Gxap) */}
         <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
           {/* liquid shapes bermetamorfosis */}
@@ -453,7 +453,7 @@ export default function Landing() {
           <span className="animate-float-slow absolute top-20 left-[40%] w-8 h-8 rounded-full border-2 border-yellow-500/35" />
           <span className="animate-float absolute bottom-52 left-[3%] w-5 h-5 rounded-full border-2 border-navy-500/15" />
         </div>
-        <div className="relative max-w-6xl mx-auto px-5 pt-14 lg:pt-20 pb-24 lg:pb-32 grid lg:grid-cols-2 gap-12 items-center">
+        <div className="relative w-full max-w-6xl mx-auto px-5 py-24 lg:py-28 grid lg:grid-cols-2 gap-12 items-center">
           <div>
             {/* tag seleksi ala Figma (ref: Olivia "Hello There!") */}
             <motion.div {...hero(0)} className="relative inline-block">
@@ -498,31 +498,6 @@ export default function Landing() {
               </button>
             </motion.form>
 
-            <motion.div {...hero(0.21)} className="mt-3 flex flex-wrap items-center gap-1.5 max-w-md">
-              <Sparkles size={14} className="text-yellow-600" aria-hidden="true" />
-              {SUGGESTIONS.slice(0, 4).map((s) => (
-                <Link key={s} to={`/explore?q=${encodeURIComponent(s)}`} className="text-xs font-semibold text-navy-700 bg-white border border-blue-200 hover:border-navy-500 px-2.5 py-1 rounded-full transition-colors">
-                  {s}
-                </Link>
-              ))}
-            </motion.div>
-
-            <motion.div {...hero(0.24)} className="flex items-center gap-5 mt-8">
-              <div className="flex -space-x-2.5">
-                {[PHOTOS.warung, PHOTOS.kopi, PHOTOS.kue].map((p) => (
-                  <img key={p} src={p} alt="" className="w-9 h-9 rounded-full border-2 border-white object-cover" />
-                ))}
-              </div>
-              <p className="text-xs text-navy-500 leading-snug">
-                <span className="font-bold text-navy-800">Gratis</span> untuk pelaku usaha<br />
-                tanpa komisi penjualan
-              </p>
-              <div className="h-8 w-px bg-blue-300" />
-              <p className="text-xs text-navy-500 leading-snug">
-                <span className="font-bold text-navy-800 flex items-center gap-1"><BadgeCheck size={12} className="text-success" /> Diverifikasi admin</span>
-                sebelum tayang
-              </p>
-            </motion.div>
           </div>
 
           {/* komposisi blob ala Broccoli: foto utama di blob kuning + elemen melayang */}
@@ -584,10 +559,6 @@ export default function Landing() {
                 </p>
               </div>
             </div>
-            {/* badge verifikasi */}
-            <div data-hero-tag className="absolute left-0 top-0 bg-navy-800 text-blue-50 rounded-xl px-3 py-2 text-[11px] font-bold flex items-center gap-1.5 shadow-lg">
-              <BadgeCheck size={13} className="text-yellow-500" /> Terverifikasi Admin
-            </div>
           </motion.div>
         </div>
         {/* wave berlapis menuju section putih (ref: Gxap) */}
@@ -597,26 +568,6 @@ export default function Landing() {
             <path fill="#DCEBF5" opacity="0.8" d="M0,70 C260,100 520,30 780,55 C1040,80 1260,105 1440,85 L1440,120 L0,120 Z" />
             <path fill="#FFFFFF" d="M0,95 C280,70 560,112 840,98 C1080,86 1280,100 1440,105 L1440,120 L0,120 Z" />
           </svg>
-        </div>
-      </section>
-
-      {/* ═══ Baris USP ═══ */}
-      <section className="bg-white border-b border-blue-200">
-        <div className="max-w-6xl mx-auto px-5 py-7 grid grid-cols-2 lg:grid-cols-4 gap-6">
-          {[
-            { icon: BadgeCheck, t: 'Terverifikasi Admin', d: 'Semua usaha ditinjau ≤ 24 jam' },
-            { icon: Wallet, t: '0% Komisi', d: 'Gratis selamanya untuk UMKM mikro' },
-            { icon: MapPin, t: 'Hyperlocal ≤ 2 km', d: 'Yang terdekat, bukan yang terjauh' },
-            { icon: Clock, t: 'Info Selalu Akurat', d: 'Diisi langsung oleh pemilik usaha' },
-          ].map((u, i) => (
-            <motion.div key={u.t} {...scrollReveal(0.2, i * 0.08)} whileHover={{ y: -3 }} className="flex items-start gap-3">
-              <span className="shrink-0 bg-blue-100 text-navy-700 p-2.5 rounded-xl"><u.icon size={19} /></span>
-              <div>
-                <p className="font-heading font-bold text-sm">{u.t}</p>
-                <p className="text-xs text-navy-500 mt-0.5">{u.d}</p>
-              </div>
-            </motion.div>
-          ))}
         </div>
       </section>
 
