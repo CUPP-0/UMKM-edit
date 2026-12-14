@@ -37,6 +37,20 @@ export async function ensureAdmin(pool, env = process.env) {
         const { rows: [taken] } = await client.query('SELECT id FROM users WHERE email = $1 AND id <> $2', [config.email, existing.id]);
         if (taken) throw Object.assign(new Error('ADMIN_EMAIL sudah dipakai akun lain. Gunakan email khusus admin.'), { code: 'ADMIN_SEED_CONFLICT' });
       }
+      // ADMIN_PASSWORD hanya dipakai saat bootstrap. Password yang diganti admin dari dashboard
+      // tidak boleh ditimpa lagi setiap server restart.
+      await client.query(
+        `UPDATE users SET email = $2, email_verified_at = COALESCE(email_verified_at, NOW()), suspended_at = NULL,
+           token_version = token_version + CASE WHEN email IS DISTINCT FROM $2 THEN 1 ELSE 0 END
+         WHERE id = $1`,
+        [existing.id, config.email],
+      );
+      await client.query('COMMIT');
+      return { status: existing.email === config.email ? 'exists' : 'updated', id: existing.id, email: config.email };
+    }
+    const { rows: [taken] } = await client.query('SELECT id FROM users WHERE email = $1 AND id <> $2', [config.email, existing.id]);
+        if (taken) throw Object.assign(new Error('ADMIN_EMAIL sudah dipakai akun lain. Gunakan email khusus admin.'), { code: 'ADMIN_SEED_CONFLICT' });
+      }
       const same = await bcrypt.compare(config.password, existing.password);
       const hash = same ? existing.password : await bcrypt.hash(config.password, 12);
       await client.query(
