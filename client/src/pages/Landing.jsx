@@ -571,6 +571,34 @@ export default function Landing() {
         </div>
       </section>
 
+      {/* ═══ Dua ticker menyilang berlawanan arah ═══ */}
+      <div className="relative my-4">
+        {/* pita navy menyilang — teks berjalan ke kanan */}
+        <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 bg-navy-800 text-blue-300 overflow-hidden py-2.5 rotate-[1.5deg] scale-[1.02]" aria-hidden="true">
+          <div className="animate-marquee-reverse flex gap-10 whitespace-nowrap font-heading font-semibold text-xs w-max">
+            {[...Array(2)].map((_, dup) => (
+              <div key={dup} className="flex gap-10">
+                {['PesanLokal', 'Dari tetangga untuk tetangga', 'UMKM naik kelas', 'Belanja dekat rumah', 'Dukung usaha lokal', 'PesanLokal'].map((t, i) => (
+                  <span key={`${t}-${i}`} className="flex items-center gap-10">{t} <span className="text-yellow-500">✦</span></span>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+        {/* pita kuning — teks berjalan ke kiri */}
+        <div className="relative bg-yellow-500 text-navy-800 overflow-hidden py-3 border-y-2 border-navy-800 -rotate-1 scale-[1.02]">
+          <div className="animate-marquee flex gap-10 whitespace-nowrap font-heading font-bold text-sm w-max">
+            {[...Array(2)].map((_, dup) => (
+              <div key={dup} className="flex gap-10">
+                {['Info langsung dari pemilik', 'Verifikasi admin ≤ 24 jam', '0% komisi selamanya', 'Pencarian radius 2 km', 'Daftar 10 menit dari HP', 'Promo & status buka real-time'].map((t) => (
+                  <span key={t} className="flex items-center gap-10">{t} <span>✱</span></span>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
       {/* ═══ Preview aplikasi — membesar mengikuti scroll (ref: video REDSUN) ═══ */}
       <section data-chapter="Peta" ref={demoRef} className="relative overflow-hidden bg-navy-900 py-16 lg:pt-24 lg:pb-10 lg:min-h-svh lg:flex lg:flex-col lg:justify-center">
         <div className="absolute inset-0 bg-[radial-gradient(55%_45%_at_50%_55%,rgba(74,144,217,.16),transparent)] pointer-events-none" aria-hidden="true" />
@@ -685,34 +713,6 @@ export default function Landing() {
           </motion.div>
         </div>
       </section>
-
-      {/* ═══ Dua ticker menyilang berlawanan arah ═══ */}
-      <div className="relative my-4">
-        {/* pita navy menyilang — teks berjalan ke kanan */}
-        <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 bg-navy-800 text-blue-300 overflow-hidden py-2.5 rotate-[1.5deg] scale-[1.02]" aria-hidden="true">
-          <div className="animate-marquee-reverse flex gap-10 whitespace-nowrap font-heading font-semibold text-xs w-max">
-            {[...Array(2)].map((_, dup) => (
-              <div key={dup} className="flex gap-10">
-                {['PesanLokal', 'Dari tetangga untuk tetangga', 'UMKM naik kelas', 'Belanja dekat rumah', 'Dukung usaha lokal', 'PesanLokal'].map((t, i) => (
-                  <span key={`${t}-${i}`} className="flex items-center gap-10">{t} <span className="text-yellow-500">✦</span></span>
-                ))}
-              </div>
-            ))}
-          </div>
-        </div>
-        {/* pita kuning — teks berjalan ke kiri */}
-        <div className="relative bg-yellow-500 text-navy-800 overflow-hidden py-3 border-y-2 border-navy-800 -rotate-1 scale-[1.02]">
-          <div className="animate-marquee flex gap-10 whitespace-nowrap font-heading font-bold text-sm w-max">
-            {[...Array(2)].map((_, dup) => (
-              <div key={dup} className="flex gap-10">
-                {['Info langsung dari pemilik', 'Verifikasi admin ≤ 24 jam', '0% komisi selamanya', 'Pencarian radius 2 km', 'Daftar 10 menit dari HP', 'Promo & status buka real-time'].map((t) => (
-                  <span key={t} className="flex items-center gap-10">{t} <span>✱</span></span>
-                ))}
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
 
       {/* ═══ Kategori — grid ikon ═══ */}
       <section data-chapter="Kategori" id="kategori" className="max-w-6xl mx-auto px-5 py-16">
