@@ -24,7 +24,8 @@ export async function ensureAdmin(pool, env = process.env) {
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
-    await client.query('SELECT pg_advisory_xact_lock($1)', [SEED_LOCK]);
+    // Explicitly cast the lock key to bigint to avoid PostgreSQL error 42P08 (indeterminate datatype).
+    await client.query('SELECT pg_advisory_xact_lock($1::bigint)', [SEED_LOCK]);
     const { rows: [existing] } = await client.query("SELECT id, email FROM users WHERE role = 'admin' ORDER BY id LIMIT 1");
 
     if (existing && !env.ADMIN_PASSWORD) {
