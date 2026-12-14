@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
-import { LogOut, LayoutGrid, Store, MapPin, ShieldCheck, Phone, ChevronRight } from 'lucide-react';
+import { LogOut, LayoutGrid, Store, MapPin, ShieldCheck, Phone, ChevronRight, LockKeyhole, X } from 'lucide-react';
 import { useAuth, useBusinessStatus } from '../context/AuthContext.jsx';
 
 const ROLE_LABEL = (u) => (u.role === 'admin' ? 'Administrator' : 'Pelaku Usaha');
@@ -22,10 +22,17 @@ export function Avatar({ user, size = 40, className = '' }) {
 
 // avatar pojok kanan atas; tombol Keluar sengaja hanya ada di dalam pop-up
 export default function ProfileMenu({ className = '', logoutTo = '/' }) {
-  const { user, logout } = useAuth();
+  const { user, logout, changePassword } = useAuth();
   const { hasBusiness } = useBusinessStatus();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
+  const [passwordOpen, setPasswordOpen] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [passwordBusy, setPasswordBusy] = useState(false);
+  const [passwordError, setPasswordError] = useState('');
+  const [passwordMessage, setPasswordMessage] = useState('');
   const rootRef = useRef(null);
 
   useEffect(() => {
@@ -118,12 +125,77 @@ export default function ProfileMenu({ className = '', logoutTo = '/' }) {
               <button
                 type="button"
                 role="menuitem"
+                onClick={() => { setOpen(false); setPasswordOpen(true); setPasswordError(''); setPasswordMessage(''); }}
+                className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold hover:bg-blue-50 transition-colors"
+              >
+                <LockKeyhole size={16} className="text-navy-500" /> Ganti Password
+                <ChevronRight size={14} className="ml-auto text-navy-500" />
+              </button>
+            </div>
+            <div className="p-1.5 border-t border-blue-200">
+              <button
+                type="button"
+                role="menuitem"
                 onClick={doLogout}
                 className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-danger hover:bg-danger/10 transition-colors"
               >
                 <LogOut size={16} /> Keluar
               </button>
             </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {passwordOpen && (
+          <motion.div className="fixed inset-0 z-[1600] flex items-center justify-center bg-navy-900/55 p-4"
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+            <motion.section role="dialog" aria-modal="true" aria-labelledby="change-password-title"
+              initial={{ opacity: 0, y: 12, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 8 }}
+              className="w-full max-w-md rounded-2xl bg-white p-5 sm:p-6 shadow-2xl">
+              <div className="flex items-start gap-3">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-navy-800"><LockKeyhole size={20} /></span>
+                <div className="min-w-0 flex-1">
+                  <h2 id="change-password-title" className="font-heading text-lg font-extrabold">Ganti Password</h2>
+                  <p className="mt-1 text-xs leading-relaxed text-navy-500">Perbarui keamanan akun {user.role === 'admin' ? 'admin' : 'pelaku usaha'} kamu.</p>
+                </div>
+                <button type="button" onClick={() => setPasswordOpen(false)} className="rounded-lg p-1.5 text-navy-500 hover:bg-blue-50" aria-label="Tutup"><X size={18} /></button>
+              </div>
+              <form className="mt-5 space-y-3" onSubmit={async (e) => {
+                e.preventDefault(); setPasswordError(''); setPasswordMessage('');
+                if (newPassword !== confirmPassword) { setPasswordError('Konfirmasi password baru tidak sama.'); return; }
+                if (newPassword.length < 8 || !/\p{L}/u.test(newPassword) || !/\d/.test(newPassword)) { setPasswordError('Password minimal 8 karakter dan harus memuat huruf serta angka.'); return; }
+                setPasswordBusy(true);
+                try {
+                  await changePassword(currentPassword, newPassword);
+                  setCurrentPassword(''); setNewPassword(''); setConfirmPassword('');
+                  setPasswordMessage('Password berhasil diganti. Sesi akun ini diperbarui.');
+                } catch (err) { setPasswordError(err.response?.data?.message ?? 'Password gagal diganti. Coba lagi.'); }
+                finally { setPasswordBusy(false); }
+              }}>
+                <label className="block text-xs font-semibold text-navy-700">Password saat ini
+                  <input required type="password" autoComplete="current-password" value={currentPassword} onChange={e => setCurrentPassword(e.target.value)}
+                    className="mt-1.5 w-full rounded-xl border border-blue-200 px-3.5 py-3 text-sm outline-none focus:border-navy-700" />
+                </label>
+                <label className="block text-xs font-semibold text-navy-700">Password baru
+                  <input required type="password" autoComplete="new-password" value={newPassword} onChange={e => setNewPassword(e.target.value)}
+                    className="mt-1.5 w-full rounded-xl border border-blue-200 px-3.5 py-3 text-sm outline-none focus:border-navy-700" />
+                </label>
+                <label className="block text-xs font-semibold text-navy-700">Konfirmasi password baru
+                  <input required type="password" autoComplete="new-password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)}
+                    className="mt-1.5 w-full rounded-xl border border-blue-200 px-3.5 py-3 text-sm outline-none focus:border-navy-700" />
+                </label>
+                <p className="text-[11px] text-navy-500">Minimal 8 karakter, terdiri dari huruf dan angka.</p>
+                {passwordError && <p role="alert" className="rounded-xl bg-danger/10 px-3 py-2.5 text-xs text-danger">{passwordError}</p>}
+                {passwordMessage && <p role="status" className="rounded-xl bg-blue-50 px-3 py-2.5 text-xs font-semibold text-navy-800">{passwordMessage}</p>}
+                <div className="flex gap-2 pt-1">
+                  <button type="button" onClick={() => setPasswordOpen(false)} className="flex-1 rounded-xl border border-blue-200 px-4 py-3 text-sm font-bold text-navy-700 hover:bg-blue-50">Tutup</button>
+                  <button type="submit" disabled={passwordBusy || Boolean(passwordMessage)} className="flex-1 rounded-xl bg-navy-800 px-4 py-3 text-sm font-bold text-white hover:bg-navy-700 disabled:opacity-60">
+                    {passwordBusy ? 'Menyimpan…' : 'Simpan Password'}
+                  </button>
+                </div>
+              </form>
+            </motion.section>
           </motion.div>
         )}
       </AnimatePresence>
