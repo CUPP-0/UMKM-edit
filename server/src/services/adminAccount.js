@@ -24,7 +24,7 @@ export async function ensureAdmin(pool, env = process.env) {
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
-    // Explicitly cast the lock key to bigint to avoid PostgreSQL error 42P08 (indeterminate datatype).
+    // Lock key and all parameter types are explicit to avoid PostgreSQL 42P08.
     await client.query('SELECT pg_advisory_xact_lock($1::bigint)', [SEED_LOCK]);
     const { rows: [existing] } = await client.query("SELECT id, email FROM users WHERE role = 'admin' ORDER BY id LIMIT 1");
 
@@ -37,13 +37,16 @@ export async function ensureAdmin(pool, env = process.env) {
       const email = normalizeEmail(env.ADMIN_EMAIL);
       if (!validEmail(email)) throw Object.assign(new Error('ADMIN_EMAIL harus email yang valid'), { code: 'ADMIN_SEED_CONFIG' });
       if (existing.email !== email) {
-        const { rows: [taken] } = await client.query('SELECT id FROM users WHERE email = $1 AND id <> $2', [email, existing.id]);
+        const { rows: [taken] } = await client.query(
+          'SELECT id FROM users WHERE email = $1::varchar AND id <> $2::integer',
+          [email, existing.id],
+        );
         if (taken) throw Object.assign(new Error('ADMIN_EMAIL sudah dipakai akun lain. Gunakan email khusus admin.'), { code: 'ADMIN_SEED_CONFLICT' });
       }
       await client.query(
-        `UPDATE users SET email = $2, email_verified_at = COALESCE(email_verified_at, NOW()), suspended_at = NULL,
-           token_version = token_version + CASE WHEN email IS DISTINCT FROM $2 THEN 1 ELSE 0 END
-         WHERE id = $1`,
+        `UPDATE users SET email = $2::varchar, email_verified_at = COALESCE(email_verified_at, NOW()), suspended_at = NULL,
+           token_version = token_version + CASE WHEN email IS DISTINCT FROM $2::varchar THEN 1 ELSE 0 END
+         WHERE id = $1::integer`,
         [existing.id, email],
       );
       await client.query('COMMIT');
@@ -51,14 +54,17 @@ export async function ensureAdmin(pool, env = process.env) {
     }
 
     const config = adminSeedConfig(env);
-    const { rows: [taken] } = await client.query('SELECT id FROM users WHERE email = $1 OR phone = $2', [config.email, config.phone]);
+    const { rows: [taken] } = await client.query(
+      'SELECT id FROM users WHERE email = $1::varchar OR phone = $2::varchar',
+      [config.email, config.phone],
+    );
     if (taken) {
       throw Object.assign(new Error('ADMIN_EMAIL atau ADMIN_PHONE sudah dipakai akun lain. Gunakan identitas khusus admin.'), { code: 'ADMIN_SEED_CONFLICT' });
     }
     const hash = await bcrypt.hash(config.password, 12);
     const { rows: [created] } = await client.query(
       `INSERT INTO users (name, phone, email, password, role, email_verified_at)
-       VALUES ($1, $2, $3, $4, 'admin', NOW()) RETURNING id, email`,
+       VALUES ($1::varchar, $2::varchar, $3::varchar, $4::text, 'admin', NOW()) RETURNING id, email`,
       [config.name, config.phone, config.email, hash],
     );
     await client.query('COMMIT');
