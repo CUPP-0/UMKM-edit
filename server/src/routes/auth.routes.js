@@ -194,6 +194,27 @@ router.post('/resend-otp', resendLimiter, async (req, res) => {
   }
 });
 
+router.post('/forgot-password', resendLimiter, async (req, res) => {
+  const email = normalizeEmail(req.body?.email);
+  if (!validEmail(email)) return res.status(400).json({ message: 'Email tidak valid' });
+  try {
+    const [account] = await db.select().from(users).where(eq(users.email, email)).limit(1);
+    // Respons selalu sama agar alamat email terdaftar tidak dapat ditebak.
+    if (account && account.email_verified_at && !account.suspended_at) {
+      await db.transaction(async tx => {
+        await lockEmail(tx, email);
+        const [user] = await tx.select().from(users).where(eq(users.id, account.id)).for('update');
+        if (user?.email === email && user.email_verified_at && !user.suspended_at) {
+          await issueChallenge(tx, user, email, 'password_reset');
+        }
+      });
+    }
+    return res.status(202).json({ message: 'Jika email terdaftar dan terverifikasi, kode pemulihan akan dikirim. Periksa inbox dan folder spam.' });
+  } catch (error) {
+    return respondError(res, error, email, 'forgot-password');
+  }
+});
+
 router.post('/verify-otp', verifyLimiter, async (req, res) => {
   const email = normalizeEmail(req.body?.email);
   const otp = req.body?.otp;
@@ -221,6 +242,21 @@ router.post('/verify-otp', verifyLimiter, async (req, res) => {
           ? authError(429, 'OTP_ATTEMPTS_EXCEEDED', 'Batas percobaan OTP tercapai. Kirim ulang OTP.')
           : authError(400, 'OTP_INVALID', 'Kode OTP tidak valid') };
       }
+      if (challenge.purpose === 'password_reset') {
+        const nextPassword = req.body?.new_password;
+        if (!validPassword(nextPassword)) {
+          return { error: authError(400, 'PASSWORD_INVALID', PASSWORD_RULE) };
+        }
+        if (user.email !== email || !user.email_verified_at) {
+          return { error: authError(400, 'OTP_INVALID', 'Kode OTP tidak valid atau sudah digunakan') };
+        }
+        const [updated] = await tx.update(users).set({
+          password: await bcrypt.hash(nextPassword, 10),
+          token_version: sql`${users.token_version} + 1`,
+        }).where(eq(users.id, user.id)).returning();
+        await tx.delete(emailVerifications).where(eq(emailVerifications.user_id, user.id));
+        return { reset: true, user: updated };
+      }
       if (challenge.purpose === 'signup' && (user.email !== email || user.email_verified_at)) {
         return { error: authError(400, 'OTP_INVALID', 'Kode OTP tidak valid atau sudah digunakan') };
       }
@@ -232,6 +268,7 @@ router.post('/verify-otp', verifyLimiter, async (req, res) => {
       return { user: verified };
     });
     if (result.error) return respondError(res, result.error);
+    if (result.reset) return res.json({ message: 'Password berhasil direset. Silakan masuk dengan password baru.' });
     return res.json({ token: signToken(result.user), user: await profileOf(result.user) });
   } catch (error) {
     return respondError(res, error);
