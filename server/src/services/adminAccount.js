@@ -31,7 +31,8 @@ export async function ensureAdmin(pool, env = process.env) {
       await client.query('COMMIT');
       return { status: 'exists', id: existing.id, email: existing.email };
     }
-    const config = adminSeedConfig(env);
+    const config = existing ? { email: normalizeEmail(env.ADMIN_EMAIL) } : adminSeedConfig(env);
+    if (existing && !validEmail(config.email)) throw Object.assign(new Error('ADMIN_EMAIL harus email yang valid'), { code: 'ADMIN_SEED_CONFIG' });
     if (existing) {
       if (existing.email !== config.email) {
         const { rows: [taken] } = await client.query('SELECT id FROM users WHERE email = $1 AND id <> $2', [config.email, existing.id]);
