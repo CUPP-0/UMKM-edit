@@ -27,13 +27,22 @@ export function FloatField({ id, label, icon: Icon, invalid, children, trailing 
 const inputCls = 'peer absolute inset-0 w-full bg-transparent pt-5 text-[15px] text-navy-800 outline-none placeholder-transparent';
 
 export default function Login() {
-  const { login } = useAuth();
+  const { login, requestPasswordReset, resetPassword } = useAuth();
   const navigate = useNavigate();
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [showPw, setShowPw] = useState(false);
   const [error, setError] = useState(null);
   const [status, setStatus] = useState('idle');
+  const [forgotOpen, setForgotOpen] = useState(false);
+  const [resetSent, setResetSent] = useState(false);
+  const [resetEmail, setResetEmail] = useState('');
+  const [resetOtp, setResetOtp] = useState('');
+  const [resetNewPassword, setResetNewPassword] = useState('');
+  const [resetConfirmPassword, setResetConfirmPassword] = useState('');
+  const [resetBusy, setResetBusy] = useState(false);
+  const [resetError, setResetError] = useState('');
+  const [resetMessage, setResetMessage] = useState('');
   const formRef = useRef(null);
   const btnRef = useMagnetic(0.25);
 
@@ -112,6 +121,70 @@ export default function Login() {
               </FloatField>
             </div>
           </div>
+
+          <div className="mt-2 flex justify-end">
+            <button type="button" onClick={() => {
+              setForgotOpen(v => !v); setResetError(''); setResetMessage('');
+              if (!resetEmail && phone.includes('@')) setResetEmail(phone.trim());
+            }} className="text-xs font-bold text-navy-700 underline decoration-blue-300 underline-offset-4 hover:text-navy-900">
+              Lupa Password?
+            </button>
+          </div>
+
+          {forgotOpen && (
+            <section className="mt-4 rounded-2xl border border-blue-200 bg-blue-50/70 p-4">
+              <p className="font-heading text-sm font-bold">{resetSent ? 'Buat password baru' : 'Pulihkan akun'}</p>
+              <p className="mt-1 text-xs leading-relaxed text-navy-500">{resetSent
+                ? 'Masukkan kode OTP dari email dan tentukan password baru.'
+                : 'Masukkan email terdaftar. Kami akan mengirim kode OTP untuk verifikasi.'}</p>
+              <label className="mt-3 block text-xs font-semibold text-navy-700">Email akun
+                <input type="email" required value={resetEmail} onChange={e => setResetEmail(e.target.value)} disabled={resetSent}
+                  placeholder="nama@email.com" className="mt-1.5 w-full rounded-xl border border-blue-200 bg-white px-3.5 py-3 text-sm outline-none focus:border-navy-700" />
+              </label>
+              {resetSent && <>
+                <label className="mt-3 block text-xs font-semibold text-navy-700">Kode OTP
+                  <input required inputMode="numeric" maxLength={6} value={resetOtp} onChange={e => setResetOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                    placeholder="6 digit kode" className="mt-1.5 w-full rounded-xl border border-blue-200 bg-white px-3.5 py-3 text-sm tracking-[0.25em] outline-none focus:border-navy-700" />
+                </label>
+                <label className="mt-3 block text-xs font-semibold text-navy-700">Password baru
+                  <input required type="password" autoComplete="new-password" value={resetNewPassword} onChange={e => setResetNewPassword(e.target.value)}
+                    placeholder="Minimal 8 karakter, huruf dan angka" className="mt-1.5 w-full rounded-xl border border-blue-200 bg-white px-3.5 py-3 text-sm outline-none focus:border-navy-700" />
+                </label>
+                <label className="mt-3 block text-xs font-semibold text-navy-700">Konfirmasi password baru
+                  <input required type="password" autoComplete="new-password" value={resetConfirmPassword} onChange={e => setResetConfirmPassword(e.target.value)}
+                    placeholder="Ulangi password baru" className="mt-1.5 w-full rounded-xl border border-blue-200 bg-white px-3.5 py-3 text-sm outline-none focus:border-navy-700" />
+                </label>
+              </>}
+              {resetError && <p role="alert" className="mt-3 rounded-xl bg-danger/10 px-3 py-2.5 text-xs text-danger">{resetError}</p>}
+              {resetMessage && <p role="status" className="mt-3 rounded-xl bg-white px-3 py-2.5 text-xs font-semibold text-navy-800">{resetMessage}</p>}
+              <div className="mt-3 flex gap-2">
+                <button type="button" onClick={() => { setForgotOpen(false); setResetSent(false); }} className="flex-1 rounded-xl border border-blue-200 bg-white px-3 py-2.5 text-xs font-bold text-navy-700">Batal</button>
+                <button type="button" disabled={resetBusy} onClick={async () => {
+                  setResetError(''); setResetMessage('');
+                  if (!resetEmail.trim()) { setResetError('Masukkan email akun.'); return; }
+                  if (!resetSent) {
+                    setResetBusy(true);
+                    try { const result = await requestPasswordReset(resetEmail.trim()); setResetSent(true); setResetMessage(result.message); }
+                    catch (err) { setResetError(err.response?.data?.message ?? 'Kode pemulihan gagal dikirim. Coba lagi.'); }
+                    finally { setResetBusy(false); }
+                    return;
+                  }
+                  if (resetOtp.length !== 6) { setResetError('Masukkan OTP 6 digit.'); return; }
+                  if (resetNewPassword !== resetConfirmPassword) { setResetError('Konfirmasi password tidak sama.'); return; }
+                  if (resetNewPassword.length < 8 || !/\p{L}/u.test(resetNewPassword) || !/\d/.test(resetNewPassword)) { setResetError('Password minimal 8 karakter dan harus memuat huruf serta angka.'); return; }
+                  setResetBusy(true);
+                  try {
+                    const result = await resetPassword(resetEmail.trim(), resetOtp, resetNewPassword);
+                    setResetMessage(result.message); setResetOtp(''); setResetNewPassword(''); setResetConfirmPassword('');
+                    setResetSent(false);
+                  } catch (err) { setResetError(err.response?.data?.message ?? 'OTP tidak valid atau sudah kedaluwarsa.'); }
+                  finally { setResetBusy(false); }
+                }} className="flex-1 rounded-xl bg-navy-800 px-3 py-2.5 text-xs font-bold text-white disabled:opacity-60">
+                  {resetBusy ? 'Memproses…' : resetSent ? 'Reset Password' : 'Kirim Kode OTP'}
+                </button>
+              </div>
+            </section>
+          )}
 
           <div aria-live="assertive" className="min-h-0">
             {error && (
