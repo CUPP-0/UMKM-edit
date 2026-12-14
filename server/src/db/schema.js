@@ -38,7 +38,7 @@ export const emailVerifications = pgTable('email_verifications', {
   resend_available_at: time('resend_available_at').notNull(),
   attempts: integer('attempts').notNull().default(0),
 }, t => [
-  check('email_verifications_purpose_check', sql`${t.purpose} IN ('signup', 'email_change')`),
+  check('email_verifications_purpose_check', sql`${t.purpose} IN ('signup', 'email_change', 'password_reset')`),
   check('email_verifications_attempts_check', sql`${t.attempts} >= 0`),
 ]).enableRLS();
 
