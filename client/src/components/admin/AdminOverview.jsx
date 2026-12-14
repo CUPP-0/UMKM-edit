@@ -13,23 +13,23 @@ import { CountUp, MiniBars, RouteChart, Funnel, Gauge, Heatmap, SegmentRuler, Pi
 const PERIODS = [{ d: 7, l: '7H' }, { d: 30, l: '30H' }, { d: 90, l: '90H' }];
 const SERIES = [
   { key: 'submissions', label: 'Pengajuan', color: '#16294F' },
-  { key: 'approvals', label: 'Disetujui', color: '#FFC914' },
-  { key: 'reviews', label: 'Ulasan', color: '#D6A900' },
+  { key: 'approvals', label: 'Disetujui', color: '#274777' },
+  { key: 'reviews', label: 'Ulasan', color: '#1B355F' },
   { key: 'reports', label: 'Laporan', color: '#16294F' },
-  { key: 'users', label: 'Pengguna baru', color: '#D6A900' },
+  { key: 'users', label: 'Pengguna baru', color: '#1B355F' },
 ];
 const STATUS = [
-  { key: 'approved', label: 'Tayang', color: '#FFC914' },
-  { key: 'pending', label: 'Menunggu', color: '#F5D978', dark: true },
+  { key: 'approved', label: 'Tayang', color: '#274777' },
+  { key: 'pending', label: 'Menunggu', color: '#6E83A6', dark: true },
   { key: 'reported', label: 'Dilaporkan', color: '#16294F' },
-  { key: 'rejected', label: 'Ditolak', color: '#E8C85A', dark: true },
+  { key: 'rejected', label: 'Ditolak', color: '#405A82', dark: true },
 ];
 const STATUS_COLORS = Object.fromEntries(STATUS.map((s) => [s.key, s.color]));
 const LABELS = { approved: 'tayang', pending: 'menunggu', reported: 'dilaporkan', rejected: 'ditolak', kuliner: 'Kuliner', jasa: 'Jasa', toko: 'Toko' };
 const CAT = {
   kuliner: { label: 'Kuliner', icon: ForkKnife, color: '#16294F' },
   jasa: { label: 'Jasa', icon: Wrench, color: '#16294F' },
-  toko: { label: 'Toko', icon: Basket, color: '#FFC914' },
+  toko: { label: 'Toko', icon: Basket, color: '#274777' },
 };
 
 const sum = (arr, k) => arr.reduce((s, x) => s + (x[k] ?? 0), 0);
@@ -126,12 +126,12 @@ export default function AdminOverview({ refreshKey, queue, onOpenQueue, sla = 24
   const updated = new Date(d.generatedAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
 
   const BOARD = [
-    { code: 'U1', icon: Storefront, label: 'Usaha tayang', value: b.approved ?? 0, k: k('approvals'), note: 'disetujui', color: '#FFC914' },
-    { code: 'U2', icon: Hourglass, label: 'Menunggu verifikasi', short: 'Menunggu', value: b.pending ?? 0, k: k('submissions'), note: 'pengajuan', color: '#F5D978', invert: true },
+    { code: 'U1', icon: Storefront, label: 'Usaha tayang', value: b.approved ?? 0, k: k('approvals'), note: 'disetujui', color: '#274777' },
+    { code: 'U2', icon: Hourglass, label: 'Menunggu verifikasi', short: 'Menunggu', value: b.pending ?? 0, k: k('submissions'), note: 'pengajuan', color: '#6E83A6', invert: true },
     { code: 'P1', icon: UsersThree, label: 'Produsen', value: d.users.producers ?? 0, k: k('submissions'), note: 'pengajuan', color: '#16294F' },
-    { code: 'P2', icon: Users, label: 'Belum punya usaha', value: d.users.consumers ?? 0, k: k('users'), note: 'akun pelaku baru', color: '#D6A900' },
+    { code: 'P2', icon: Users, label: 'Belum punya usaha', value: d.users.consumers ?? 0, k: k('users'), note: 'akun pelaku baru', color: '#1B355F' },
     { code: 'L1', icon: Flag, label: 'Laporan terbuka', value: d.reports.open ?? 0, k: k('reports'), note: 'laporan', color: '#16294F', invert: true },
-    { code: 'R1', icon: Star, label: 'Ulasan', value: d.reviews.total ?? 0, k: k('reviews'), note: 'ulasan', color: '#D6A900' },
+    { code: 'R1', icon: Star, label: 'Ulasan', value: d.reviews.total ?? 0, k: k('reviews'), note: 'ulasan', color: '#1B355F' },
   ];
 
   const series = SERIES;
@@ -164,7 +164,7 @@ export default function AdminOverview({ refreshKey, queue, onOpenQueue, sla = 24
             
             <div className="relative flex items-center justify-between gap-3">
               <span className="font-data text-[11px] font-bold tracking-[0.22em] text-navy-800">RUANG KENDALI</span>
-              <span className="inline-flex items-center gap-1.5 text-[11px] px-2.5 py-1 rounded-full ring-1 ring-navy-800/15 text-navy-700 bg-yellow-50">
+              <span className="inline-flex items-center gap-1.5 text-[11px] px-2.5 py-1 rounded-full ring-1 ring-navy-800/15 text-navy-700 bg-navy-50">
                 <StatusDot pulse /> <Database size={13} weight="duotone" /> Database
               </span>
             </div>
@@ -175,7 +175,7 @@ export default function AdminOverview({ refreshKey, queue, onOpenQueue, sla = 24
               <svg viewBox="0 0 100 100" className="relative w-28 h-28 -rotate-90" aria-hidden="true">
                 <defs>
                   <linearGradient id="ring-tayang" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0" stopColor="#FFC914" />
+                    <stop offset="0" stopColor="#274777" />
                     <stop offset="1" stopColor="#16294F" />
                   </linearGradient>
                 </defs>
@@ -208,8 +208,8 @@ export default function AdminOverview({ refreshKey, queue, onOpenQueue, sla = 24
                 <span className="block font-data font-bold text-2xl leading-none mt-3">{b.pending ?? 0}</span>
                 <span className="block text-[11px] font-bold mt-1">Menunggu verifikasi</span>
               </button>
-              <div className={`rounded-xl px-3.5 py-3 ring-1 ${(d.reports.open ?? 0) ? 'ring-yellow-500/30 bg-yellow-50' : 'ring-navy-800/10 bg-navy-800/5'}`}>
-                <span className={`w-8 h-8 rounded-lg flex items-center justify-center ${(d.reports.open ?? 0) ? 'bg-yellow-100 text-navy-700' : 'bg-navy-800/5 text-navy-600'}`}>
+              <div className={`rounded-xl px-3.5 py-3 ring-1 ${(d.reports.open ?? 0) ? 'ring-navy-500/30 bg-navy-50' : 'ring-navy-800/10 bg-navy-800/5'}`}>
+                <span className={`w-8 h-8 rounded-lg flex items-center justify-center ${(d.reports.open ?? 0) ? 'bg-navy-100 text-navy-700' : 'bg-navy-800/5 text-navy-600'}`}>
                   {(d.reports.open ?? 0) ? <Flag size={17} weight="duotone" /> : <SealCheck size={17} weight="duotone" />}
                 </span>
                 <span className={`block font-data font-bold text-2xl leading-none mt-3 ${(d.reports.open ?? 0) ? 'text-navy-700' : 'text-navy-900'}`}>{d.reports.open ?? 0}</span>
@@ -218,7 +218,7 @@ export default function AdminOverview({ refreshKey, queue, onOpenQueue, sla = 24
             </div>
 
             <div className="relative flex items-center gap-2">
-              <div className="flex bg-yellow-50 ring-1 ring-navy-800/10 rounded-xl p-1" role="radiogroup" aria-label="Periode data">
+              <div className="flex bg-navy-50 ring-1 ring-navy-800/10 rounded-xl p-1" role="radiogroup" aria-label="Periode data">
                 {PERIODS.map((p) => (
                   <button key={p.d} type="button" role="radio" aria-checked={days === p.d} onClick={() => setDays(p.d)} className="relative w-11 py-1.5 text-xs font-data font-bold rounded-lg" title={`${p.d} hari terakhir`}>
                     {days === p.d && <motion.span layoutId="period-pill" className="absolute inset-0 bg-white rounded-lg" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
@@ -240,7 +240,7 @@ export default function AdminOverview({ refreshKey, queue, onOpenQueue, sla = 24
             ].map((g, gi) => (
               <div key={g.title} className="p-5 sm:p-6 flex flex-col [&:not(:last-child)]:border-b sm:[&:not(:last-child)]:border-b-0 sm:[&:not(:last-child)]:border-r border-dashed border-navy-800/10">
                 <p className="flex items-center gap-2 font-data text-[10px] font-bold uppercase tracking-[0.2em] text-navy-600">
-                  <span className="w-4 h-px bg-yellow-500" /> {g.title}
+                  <span className="w-4 h-px bg-navy-500" /> {g.title}
                 </p>
                 {g.items.map((s, i) => {
                   const dl = delta(s.k.cur, s.k.prev);
@@ -270,7 +270,7 @@ export default function AdminOverview({ refreshKey, queue, onOpenQueue, sla = 24
                         <>
                           <div className="flex items-end justify-between gap-2 mt-3">
                             <p className="font-data font-bold text-4xl text-navy-900 leading-none"><CountUp value={s.value} /></p>
-                            <span className={`flex items-center gap-0.5 font-data text-[10px] font-bold px-1.5 py-0.5 rounded-md ${good ? 'bg-yellow-100 text-navy-700' : bad ? 'bg-yellow-100 text-navy-700' : 'bg-navy-800/5 text-navy-600'}`} title={`${s.k.cur} ${s.note} dalam ${days} hari vs ${s.k.prev} sebelumnya`}>
+                            <span className={`flex items-center gap-0.5 font-data text-[10px] font-bold px-1.5 py-0.5 rounded-md ${good ? 'bg-navy-100 text-navy-700' : bad ? 'bg-navy-100 text-navy-700' : 'bg-navy-800/5 text-navy-600'}`} title={`${s.k.cur} ${s.note} dalam ${days} hari vs ${s.k.prev} sebelumnya`}>
                               <DI size={11} weight="bold" /> {dl.text}
                             </span>
                           </div>
@@ -309,11 +309,11 @@ export default function AdminOverview({ refreshKey, queue, onOpenQueue, sla = 24
                       <>
                         <div className="flex h-1.5 rounded-full overflow-hidden bg-navy-800/5 gap-px" role="img" aria-label={`Produsen ${pPct}%, konsumen ${100 - pPct}%`}>
                           <motion.span className="h-full bg-[#16294F]" initial={{ width: 0 }} animate={{ width: `${pPct}%` }} transition={{ duration: 0.9, delay: 0.3 }} />
-                          <motion.span className="h-full bg-[#D6A900]" initial={{ width: 0 }} animate={{ width: `${100 - pPct}%` }} transition={{ duration: 0.9, delay: 0.3 }} />
+                          <motion.span className="h-full bg-[#1B355F]" initial={{ width: 0 }} animate={{ width: `${100 - pPct}%` }} transition={{ duration: 0.9, delay: 0.3 }} />
                         </div>
                         <p className="flex flex-wrap gap-x-2.5 gap-y-1 mt-2 text-[10px] text-navy-600">
                           <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-[#16294F]" />Produsen <span className="font-data text-navy-900">{pPct}%</span></span>
-                          <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-[#D6A900]" />Konsumen <span className="font-data text-navy-900">{100 - pPct}%</span></span>
+                          <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-[#1B355F]" />Konsumen <span className="font-data text-navy-900">{100 - pPct}%</span></span>
                         </p>
                       </>
                     );
@@ -326,7 +326,7 @@ export default function AdminOverview({ refreshKey, queue, onOpenQueue, sla = 24
                           {[0, 1, 2, 3, 4].map((i) => (
                             <span key={i} className="relative">
                               <Star size={14} weight="fill" className="text-navy-900/15" />
-                              <span className="absolute inset-0 overflow-hidden" style={{ width: `${Math.max(0, Math.min(1, avg - i)) * 100}%` }}><Star size={14} weight="fill" className="text-[#D6A900]" /></span>
+                              <span className="absolute inset-0 overflow-hidden" style={{ width: `${Math.max(0, Math.min(1, avg - i)) * 100}%` }}><Star size={14} weight="fill" className="text-[#1B355F]" /></span>
                             </span>
                           ))}
                         </span>
@@ -347,7 +347,7 @@ export default function AdminOverview({ refreshKey, queue, onOpenQueue, sla = 24
           <Signpost code="A1" title="Arus Aktivitas" sub={`Hitungan harian · ${days} hari · arahkan kursor untuk detail`} />
           <div className="flex flex-wrap gap-1.5 mt-4" role="group" aria-label="Tampilkan seri">
             {series.map((s) => (
-              <button key={s.key} type="button" aria-pressed={!hidden[s.key]} onClick={() => setHidden((h) => ({ ...h, [s.key]: !h[s.key] }))} className={`flex items-center gap-1.5 text-[11px] font-semibold pl-2 pr-2.5 py-1 rounded-md ring-1 transition-all active:scale-95 ${hidden[s.key] ? 'ring-blue-200 text-navy-500 opacity-60 line-through' : 'ring-navy-800/10 bg-yellow-50 text-navy-800'}`}>
+              <button key={s.key} type="button" aria-pressed={!hidden[s.key]} onClick={() => setHidden((h) => ({ ...h, [s.key]: !h[s.key] }))} className={`flex items-center gap-1.5 text-[11px] font-semibold pl-2 pr-2.5 py-1 rounded-md ring-1 transition-all active:scale-95 ${hidden[s.key] ? 'ring-blue-200 text-navy-500 opacity-60 line-through' : 'ring-navy-800/10 bg-navy-50 text-navy-800'}`}>
                 <span className="w-3 h-1 rounded-full" style={{ background: s.color }} /> {s.label}
                 <b className="font-data">{sum(cur, s.key)}</b>
               </button>
@@ -367,7 +367,7 @@ export default function AdminOverview({ refreshKey, queue, onOpenQueue, sla = 24
           </div>
           <ul className="grid grid-cols-4 gap-1.5 mt-5">
             {buckets.map((x) => (
-              <li key={x.l} className={`rounded-lg px-2 py-2 text-center ring-1 ${x.late && x.n ? 'bg-yellow-50 ring-navy-800/15 text-navy-700' : 'bg-yellow-50 ring-navy-800/5 text-navy-700'}`}>
+              <li key={x.l} className={`rounded-lg px-2 py-2 text-center ring-1 ${x.late && x.n ? 'bg-navy-50 ring-navy-800/15 text-navy-700' : 'bg-navy-50 ring-navy-800/5 text-navy-700'}`}>
                 <p className="font-data font-bold text-base leading-none">{x.n}</p>
                 <p className="text-[9px] mt-1 leading-tight">{x.l}</p>
               </li>
@@ -385,7 +385,7 @@ export default function AdminOverview({ refreshKey, queue, onOpenQueue, sla = 24
               <Funnel stages={[
                 { key: 'all', label: 'Semua pengajuan', value: totalBiz, color: '#282828', note: 'total terdaftar' },
                 { key: 'rev', label: 'Sudah ditinjau', value: reviewed, color: '#16294F' },
-                { key: 'ok', label: 'Tayang di peta', value: b.approved ?? 0, color: '#FFC914' },
+                { key: 'ok', label: 'Tayang di peta', value: b.approved ?? 0, color: '#274777' },
               ]} />
             ) : <Empty text="Belum ada pengajuan usaha." />}
           </div>
@@ -432,7 +432,7 @@ export default function AdminOverview({ refreshKey, queue, onOpenQueue, sla = 24
           {reportTotal ? (
             <>
               <div className="grid grid-cols-3 gap-1.5 mt-4">
-                {[['Terbuka', d.reports.open, 'text-navy-700 bg-yellow-50'], ['Selesai', d.reports.resolved, 'text-navy-700 bg-yellow-50'], ['Ditolak', d.reports.dismissed, 'text-navy-600 bg-yellow-50']].map(([l, n, c]) => (
+                {[['Terbuka', d.reports.open, 'text-navy-700 bg-navy-50'], ['Selesai', d.reports.resolved, 'text-navy-700 bg-navy-50'], ['Ditolak', d.reports.dismissed, 'text-navy-600 bg-navy-50']].map(([l, n, c]) => (
                   <div key={l} className={`rounded-lg px-2.5 py-2 ${c}`}>
                     <p className="font-data font-bold text-lg leading-none"><CountUp value={n ?? 0} /></p>
                     <p className="text-[10px] font-semibold mt-1">{l}</p>
@@ -464,7 +464,7 @@ export default function AdminOverview({ refreshKey, queue, onOpenQueue, sla = 24
               {d.recent.map((a, i) => {
                 const m = {
                   submission: { icon: ClipboardText, color: '#16294F', text: a.title, sub: `pengajuan · ${LABELS[a.meta] ?? a.meta}` },
-                  review: { icon: ChatCircleDots, color: '#D6A900', text: a.title, sub: `ulasan ${a.meta}★` },
+                  review: { icon: ChatCircleDots, color: '#1B355F', text: a.title, sub: `ulasan ${a.meta}★` },
                   report: { icon: Flag, color: '#16294F', text: a.title, sub: `laporan · ${reasonLabel(a.meta)}` },
                 }[a.type];
                 return (
