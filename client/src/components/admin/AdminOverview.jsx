@@ -227,6 +227,26 @@ export default function AdminOverview({ refreshKey, queue, onOpenQueue, sla = 24
             </div>
           </div>
 
+          {/* ketepatan SLA ditempatkan sejajar dengan tingkat tayang */}
+          <div className="lg:col-span-7 relative p-6 sm:p-7 flex flex-col justify-center border-t lg:border-t-0 lg:border-l border-dashed border-navy-800/10">
+            <Signpost code="A2" title="Ketepatan SLA" sub={`Antrean yang masih ≤ ${sla} jam`} />
+            <div className="mt-4 max-w-xl mx-auto w-full">
+              <Gauge value={slaPct} label={ages.length ? `${within} dari ${ages.length} pengajuan tepat waktu` : 'Antrean kosong'} sub={ages.length ? `terlama ${Math.round(Math.max(...ages))} jam` : null} />
+            </div>
+            <ul className="grid grid-cols-4 gap-1.5 mt-5">
+              {buckets.map((x) => (
+                <li key={x.l} className={`rounded-lg px-2 py-2 text-center ring-1 ${x.late && x.n ? 'bg-navy-50 ring-navy-800/15 text-navy-700' : 'bg-navy-50 ring-navy-800/5 text-navy-700'}`}>
+                  <p className="font-data font-bold text-base leading-none">{x.n}</p>
+                  <p className="text-[9px] mt-1 leading-tight">{x.l}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </Plate>
+
+      {/* ═══ Statistik utama ═══ */}
+      <Plate tone="paper" className="!p-0">
           {/* buku besar: tiga kelompok, metrik utama besar & pendamping lebih kecil */}
           <div className="lg:col-span-7 grid sm:grid-cols-3 border-t lg:border-t-0 border-dashed border-navy-800/10">
             {[
@@ -334,12 +354,13 @@ export default function AdminOverview({ refreshKey, queue, onOpenQueue, sla = 24
               </div>
             ))}
           </div>
-        </div>
+
+      </div>
       </Plate>
 
-      {/* ═══ A: arus aktivitas + SLA ═══ */}
-      <div className="grid lg:grid-cols-12 gap-4">
-        <Plate className="lg:col-span-8" delay={0.2}>
+      {/* ═══ A: arus aktivitas ═══ */}
+      <div className="grid grid-cols-1 gap-4">
+        <Plate className="w-full" delay={0.2}>
           <Signpost code="A1" title="Arus Aktivitas" sub={`Hitungan harian · ${days} hari · arahkan kursor untuk detail`} />
           <div className="flex flex-wrap gap-1.5 mt-4" role="group" aria-label="Tampilkan seri">
             {series.map((s) => (
@@ -356,20 +377,6 @@ export default function AdminOverview({ refreshKey, queue, onOpenQueue, sla = 24
           </div>
         </Plate>
 
-        <Plate className="lg:col-span-4" delay={0.26}>
-          <Signpost code="A2" title="Ketepatan SLA" sub={`Antrean yang masih ≤ ${sla} jam`} />
-          <div className="mt-4">
-            <Gauge value={slaPct} label={ages.length ? `${within} dari ${ages.length} pengajuan tepat waktu` : 'Antrean kosong'} sub={ages.length ? `terlama ${Math.round(Math.max(...ages))} jam` : null} />
-          </div>
-          <ul className="grid grid-cols-4 gap-1.5 mt-5">
-            {buckets.map((x) => (
-              <li key={x.l} className={`rounded-lg px-2 py-2 text-center ring-1 ${x.late && x.n ? 'bg-navy-50 ring-navy-800/15 text-navy-700' : 'bg-navy-50 ring-navy-800/5 text-navy-700'}`}>
-                <p className="font-data font-bold text-base leading-none">{x.n}</p>
-                <p className="text-[9px] mt-1 leading-tight">{x.l}</p>
-              </li>
-            ))}
-          </ul>
-        </Plate>
       </div>
 
       {/* ═══ B: corong + kalender ═══ */}
