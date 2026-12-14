@@ -162,6 +162,8 @@ export default function BusinessRegister() {
   const [done, setDone] = useState(false);
   const [geoBusy, setGeoBusy] = useState(false);
   const [geoMsg, setGeoMsg] = useState('');
+  const [showOtherAmenity, setShowOtherAmenity] = useState(false);
+  const [otherAmenity, setOtherAmenity] = useState('');
   const [flyTo, setFlyTo] = useState(null);
   const topRef = useRef(null);
 
@@ -674,7 +676,42 @@ export default function BusinessRegister() {
                 <Field label="Fasilitas" hint="opsional">
                   <div className="flex flex-wrap gap-2">
                     {AMENITY_OPTIONS.map(([k, l]) => <Chip key={k} active={form.amenities.includes(k)} onClick={() => toggleIn('amenities', k)}>{l}</Chip>)}
+                    {form.amenities.filter((v) => !AMENITY_OPTIONS.some(([k]) => k === v)).map((name) => (
+                      <Chip key={name} active onClick={() => set('amenities', form.amenities.filter((v) => v !== name))}>{name} ×</Chip>
+                    ))}
+                    <Chip active={showOtherAmenity} onClick={() => setShowOtherAmenity((v) => !v)}>＋ Lainnya</Chip>
                   </div>
+                  {showOtherAmenity && (
+                    <div className="mt-3 flex gap-2">
+                      <input
+                        value={otherAmenity}
+                        onChange={(ev) => setOtherAmenity(ev.target.value.slice(0, 40))}
+                        onKeyDown={(ev) => {
+                          if (ev.key === 'Enter') {
+                            ev.preventDefault();
+                            const name = otherAmenity.trim();
+                            if (!name) return;
+                            if (!form.amenities.some((v) => v.toLowerCase() === name.toLowerCase())) set('amenities', [...form.amenities, name]);
+                            setOtherAmenity('');
+                          }
+                        }}
+                        placeholder="Tulis nama fasilitas"
+                        aria-label="Nama fasilitas lainnya"
+                        className="min-w-0 flex-1 bg-blue-50 border border-blue-200 focus:border-navy-600 rounded-xl px-3 py-2.5 text-sm outline-none"
+                      />
+                      <button
+                        type="button"
+                        disabled={!otherAmenity.trim()}
+                        onClick={() => {
+                          const name = otherAmenity.trim();
+                          if (!name) return;
+                          if (!form.amenities.some((v) => v.toLowerCase() === name.toLowerCase())) set('amenities', [...form.amenities, name]);
+                          setOtherAmenity('');
+                        }}
+                        className="shrink-0 bg-navy-800 hover:bg-navy-700 disabled:opacity-40 text-white text-xs font-bold px-4 rounded-xl"
+                      >Tambah</button>
+                    </div>
+                  )}
                 </Field>
                 <Field label={form.category === 'jasa' ? 'Daftar layanan & harga' : 'Menu / produk & harga'} hint={`${form.menu.length}/15 · opsional`} error={e.menu}>
                   <div className="space-y-2">
