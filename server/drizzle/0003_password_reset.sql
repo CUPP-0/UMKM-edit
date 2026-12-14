@@ -1,0 +1,2 @@
+ALTER TABLE "email_verifications" DROP CONSTRAINT IF EXISTS "email_verifications_purpose_check";--> statement-breakpoint
+ALTER TABLE "email_verifications" ADD CONSTRAINT "email_verifications_purpose_check" CHECK ("purpose" IN ('signup', 'email_change', 'password_reset'));
