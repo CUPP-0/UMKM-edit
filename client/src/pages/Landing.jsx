@@ -299,18 +299,18 @@ export default function Landing() {
   return (
     <div ref={rootRef} className="min-h-screen bg-white font-body text-navy-800 overflow-x-clip">
       {/* ═══ Navbar pill navy — selalu terlihat, area sekitarnya blur ═══ */}
-      <header className="fixed top-3 inset-x-0 z-50">
-        <div
-          className="relative px-4"
-        >
+      <header className={`fixed inset-x-0 z-50 transition-all duration-500 ${scrolled ? 'top-3' : 'top-0'}`}>
+        <div className={`relative transition-all duration-500 ${scrolled ? 'px-4' : 'px-0'}`}>
         <nav
-          className={`mx-auto pl-5 sm:pl-6 pr-2.5 h-16 flex items-center gap-3 sm:gap-8 border transition-all duration-300 max-w-7xl rounded-[32px] shadow-xl ${navOnBlue ? 'bg-white text-navy-800 border-white shadow-black/15' : 'bg-navy-800 text-blue-50 border-navy-700 shadow-navy-900/25'}`}
+          className={`mx-auto pl-5 sm:pl-8 pr-5 sm:pr-8 h-16 sm:h-[4.5rem] flex items-center gap-3 sm:gap-8 border transition-all duration-500 ${scrolled
+            ? `max-w-7xl rounded-[32px] shadow-xl ${navOnBlue ? 'bg-white/95 text-navy-800 border-white shadow-black/15' : 'bg-navy-800/95 text-blue-50 border-navy-700 shadow-navy-900/25'}`
+            : 'w-full max-w-none rounded-none border-transparent bg-transparent text-navy-800 shadow-none'}`}
         >
           <Link to="/" className="flex items-center gap-2 font-heading font-extrabold text-lg shrink-0">
             <span className="bg-yellow-500 text-navy-800 p-1.5 rounded-full"><MapPin size={17} /></span>
             <span>PesanLokal<span className="text-yellow-500">.</span></span>
           </Link>
-          <div className={`hidden lg:flex items-center gap-7 text-sm font-semibold mx-auto transition-colors ${navOnBlue ? 'text-navy-600' : 'text-blue-300'}`}>
+          <div className={`hidden lg:flex items-center gap-7 text-sm font-semibold mx-auto transition-colors ${!scrolled || navOnBlue ? 'text-navy-600' : 'text-blue-300'}`}>
             {NAV_LINKS.map((l) => (l.to
               ? <Link key={l.label} to={l.to} data-scramble className="link-sweep hover:text-yellow-500 transition-colors">{l.label}</Link>
               : <a key={l.label} href={l.href} onClick={(e) => goSection(e, l.href)} data-scramble className="link-sweep inline-block hover:text-yellow-500 transition-colors">{l.label}</a>))}
@@ -322,13 +322,13 @@ export default function Landing() {
               aria-expanded={menuOpen}
               aria-controls="landing-menu"
               aria-label={menuOpen ? 'Tutup menu' : 'Buka menu'}
-              className={`lg:hidden w-10 h-10 shrink-0 rounded-full border flex items-center justify-center hover:border-yellow-500 hover:text-yellow-500 transition-colors ${navOnBlue ? 'border-navy-300 text-navy-800' : 'border-blue-300/40 text-blue-50'}`}
+              className={`lg:hidden w-10 h-10 shrink-0 rounded-full border flex items-center justify-center hover:border-yellow-500 hover:text-yellow-500 transition-colors ${!scrolled || navOnBlue ? 'border-navy-300 text-navy-800' : 'border-blue-300/40 text-blue-50'}`}
             >
               {menuOpen ? <X size={18} /> : <Menu size={18} />}
             </button>
             {!user && (
               <>
-                <Link to="/login" className={`hidden sm:block text-sm font-bold px-5 py-2.5 rounded-full border hover:border-yellow-500 hover:text-yellow-500 transition-colors ${navOnBlue ? 'text-navy-800 border-navy-300' : 'text-blue-50 border-blue-300/40'}`}>
+                <Link to="/login" className={`hidden sm:block text-sm font-bold px-5 py-2.5 rounded-full border hover:border-yellow-500 hover:text-yellow-500 transition-colors ${!scrolled || navOnBlue ? 'text-navy-800 border-navy-300' : 'text-blue-50 border-blue-300/40'}`}>
                   Masuk
                 </Link>
                 <MotionLink to="/register" whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.95 }} className="hidden sm:block bg-yellow-500 hover:bg-yellow-400 text-navy-800 text-sm font-heading font-bold px-5 py-2.5 rounded-full transition-colors">
