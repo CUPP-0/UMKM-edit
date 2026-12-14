@@ -7,7 +7,7 @@ import { db } from '../db.js';
 import { jwtSecret, otpConfig } from '../config.js';
 import { businesses, emailVerifications, users } from '../db/schema.js';
 import { requireAuth } from '../middlewares/auth.middleware.js';
-import { EmailDeliveryError, sendVerificationEmail } from '../services/email.js';
+import { EmailDeliveryError, sendPasswordResetEmail, sendVerificationEmail } from '../services/email.js';
 import { createOtp, hashOtp, matchesOtp } from '../services/otp.js';
 import { PASSWORD_RULE, PHONE_PATTERN, normalizeEmail, validEmail, validPassword } from '../validators/account.js';
 
@@ -93,7 +93,8 @@ async function issueChallenge(tx, user, email, purpose) {
   };
   await tx.insert(emailVerifications).values(challenge).onConflictDoUpdate({ target: emailVerifications.user_id, set: challenge });
   // SMTP failure rolls back the new challenge, preserving the old one. Transport timeouts bound the lock.
-  await sendVerificationEmail({ email, otp, expiresInSeconds: config.ttlSeconds });
+  const deliver = purpose === 'password_reset' ? sendPasswordResetEmail : sendVerificationEmail;
+  await deliver({ email, otp, expiresInSeconds: config.ttlSeconds });
 }
 
 // Navigation is derived from persisted roles/account type, never client claims.
