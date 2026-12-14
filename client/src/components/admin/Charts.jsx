@@ -43,7 +43,6 @@ export function StepSpark({ values, color = '#6E83A6', height = 26 }) {
 
 // kolom mini: hitungan harian diringkas ke beberapa batang agar data jarang tetap terbaca
 export function MiniBars({ values, color = '#6E83A6', bars = 15, height = 40, unit = '' }) {
-  const gid = useId();
   const size = Math.max(1, Math.ceil(values.length / bars));
   const buckets = [];
   for (let i = 0; i < values.length; i += size) buckets.push(values.slice(i, i + size).reduce((s, x) => s + (x ?? 0), 0));
@@ -53,12 +52,6 @@ export function MiniBars({ values, color = '#6E83A6', bars = 15, height = 40, un
   const bw = (100 - gap * (n - 1)) / n;
   return (
     <svg viewBox={`0 0 100 ${height}`} preserveAspectRatio="none" className="w-full" style={{ height }} role="img" aria-label={`Tren ${buckets.join(', ')}`}>
-      <defs>
-        <linearGradient id={gid} x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0" stopColor={color} stopOpacity="0.95" />
-          <stop offset="1" stopColor={color} stopOpacity="0.25" />
-        </linearGradient>
-      </defs>
       {buckets.map((v, i) => {
         const h = v ? Math.max(4, (v / max) * (height - 2)) : 2;
         const last = i === n - 1;
@@ -68,7 +61,7 @@ export function MiniBars({ values, color = '#6E83A6', bars = 15, height = 40, un
             x={i * (bw + gap)}
             width={bw}
             rx="1"
-            fill={v ? `url(#${gid})` : 'rgba(22,41,79,.12)'}
+            fill={v ? color : 'rgba(22,41,79,.12)'}
             opacity={v && !last ? 0.75 : 1}
             initial={{ y: height, height: 0 }}
             animate={{ y: height - h, height: h }}
@@ -87,7 +80,7 @@ export function RouteChart({ labels, series, height = 230 }) {
   const gid = useId();
   const box = useRef(null);
   const [hover, setHover] = useState(null);
-  const W = 640;
+  const W = 960;
   const H = height;
   const pad = { l: 34, r: 8, t: 14, b: 28 };
   const max = Math.max(1, ...series.flatMap((s) => s.values));
@@ -125,8 +118,8 @@ export function RouteChart({ labels, series, height = 230 }) {
           s.values.forEach((v, i) => { d += `${i === 0 ? 'M' : 'L'}${x(i)},${y(v)} L${x(i + 1)},${y(v)} `; });
           return (
             <g key={s.key}>
-              <motion.path d={`${d} L${x(n)},${y(0)} L${x(0)},${y(0)} Z`} fill="#0F1E3D" fillOpacity=".10" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8, delay: 0.3 + si * 0.1 }} />
-              <motion.path d={d} fill="none" stroke="#0F1E3D" strokeWidth="2" strokeLinejoin="round" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.3, delay: si * 0.12, ease: 'easeInOut' }} />
+              <motion.path d={`${d} L${x(n)},${y(0)} L${x(0)},${y(0)} Z`} fill="#0F1E3D" fillOpacity=".06" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8, delay: 0.3 + si * 0.1 }} />
+              <motion.path d={d} fill="none" stroke="#0F1E3D" strokeWidth="1.25" strokeLinejoin="round" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.3, delay: si * 0.12, ease: 'easeInOut' }} />
             </g>
           );
         })}
