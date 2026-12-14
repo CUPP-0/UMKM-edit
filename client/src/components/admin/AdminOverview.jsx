@@ -12,24 +12,24 @@ import { CountUp, MiniBars, RouteChart, Funnel, Gauge, Heatmap, SegmentRuler, Pi
 
 const PERIODS = [{ d: 7, l: '7H' }, { d: 30, l: '30H' }, { d: 90, l: '90H' }];
 const SERIES = [
-  { key: 'submissions', label: 'Pengajuan', color: '#868686' },
-  { key: 'approvals', label: 'Disetujui', color: '#838383' },
-  { key: 'reviews', label: 'Ulasan', color: '#afafaf' },
-  { key: 'reports', label: 'Laporan', color: '#707070' },
-  { key: 'users', label: 'Pengguna baru', color: '#717171' },
+  { key: 'submissions', label: 'Pengajuan', color: '#16294F' },
+  { key: 'approvals', label: 'Disetujui', color: '#FFC914' },
+  { key: 'reviews', label: 'Ulasan', color: '#D6A900' },
+  { key: 'reports', label: 'Laporan', color: '#16294F' },
+  { key: 'users', label: 'Pengguna baru', color: '#D6A900' },
 ];
 const STATUS = [
-  { key: 'approved', label: 'Tayang', color: '#838383' },
-  { key: 'pending', label: 'Menunggu', color: '#c7c7c7', dark: true },
-  { key: 'reported', label: 'Dilaporkan', color: '#707070' },
-  { key: 'rejected', label: 'Ditolak', color: '#b6b6b6', dark: true },
+  { key: 'approved', label: 'Tayang', color: '#FFC914' },
+  { key: 'pending', label: 'Menunggu', color: '#F5D978', dark: true },
+  { key: 'reported', label: 'Dilaporkan', color: '#16294F' },
+  { key: 'rejected', label: 'Ditolak', color: '#E8C85A', dark: true },
 ];
 const STATUS_COLORS = Object.fromEntries(STATUS.map((s) => [s.key, s.color]));
 const LABELS = { approved: 'tayang', pending: 'menunggu', reported: 'dilaporkan', rejected: 'ditolak', kuliner: 'Kuliner', jasa: 'Jasa', toko: 'Toko' };
 const CAT = {
-  kuliner: { label: 'Kuliner', icon: ForkKnife, color: '#8a8a8a' },
-  jasa: { label: 'Jasa', icon: Wrench, color: '#868686' },
-  toko: { label: 'Toko', icon: Basket, color: '#838383' },
+  kuliner: { label: 'Kuliner', icon: ForkKnife, color: '#16294F' },
+  jasa: { label: 'Jasa', icon: Wrench, color: '#16294F' },
+  toko: { label: 'Toko', icon: Basket, color: '#FFC914' },
 };
 
 const sum = (arr, k) => arr.reduce((s, x) => s + (x[k] ?? 0), 0);
@@ -126,12 +126,12 @@ export default function AdminOverview({ refreshKey, queue, onOpenQueue, sla = 24
   const updated = new Date(d.generatedAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
 
   const BOARD = [
-    { code: 'U1', icon: Storefront, label: 'Usaha tayang', value: b.approved ?? 0, k: k('approvals'), note: 'disetujui', color: '#838383' },
-    { code: 'U2', icon: Hourglass, label: 'Menunggu verifikasi', short: 'Menunggu', value: b.pending ?? 0, k: k('submissions'), note: 'pengajuan', color: '#c7c7c7', invert: true },
-    { code: 'P1', icon: UsersThree, label: 'Produsen', value: d.users.producers ?? 0, k: k('submissions'), note: 'pengajuan', color: '#868686' },
-    { code: 'P2', icon: Users, label: 'Belum punya usaha', value: d.users.consumers ?? 0, k: k('users'), note: 'akun pelaku baru', color: '#717171' },
-    { code: 'L1', icon: Flag, label: 'Laporan terbuka', value: d.reports.open ?? 0, k: k('reports'), note: 'laporan', color: '#707070', invert: true },
-    { code: 'R1', icon: Star, label: 'Ulasan', value: d.reviews.total ?? 0, k: k('reviews'), note: 'ulasan', color: '#afafaf' },
+    { code: 'U1', icon: Storefront, label: 'Usaha tayang', value: b.approved ?? 0, k: k('approvals'), note: 'disetujui', color: '#FFC914' },
+    { code: 'U2', icon: Hourglass, label: 'Menunggu verifikasi', short: 'Menunggu', value: b.pending ?? 0, k: k('submissions'), note: 'pengajuan', color: '#F5D978', invert: true },
+    { code: 'P1', icon: UsersThree, label: 'Produsen', value: d.users.producers ?? 0, k: k('submissions'), note: 'pengajuan', color: '#16294F' },
+    { code: 'P2', icon: Users, label: 'Belum punya usaha', value: d.users.consumers ?? 0, k: k('users'), note: 'akun pelaku baru', color: '#D6A900' },
+    { code: 'L1', icon: Flag, label: 'Laporan terbuka', value: d.reports.open ?? 0, k: k('reports'), note: 'laporan', color: '#16294F', invert: true },
+    { code: 'R1', icon: Star, label: 'Ulasan', value: d.reviews.total ?? 0, k: k('reviews'), note: 'ulasan', color: '#D6A900' },
   ];
 
   const series = SERIES;
@@ -143,7 +143,7 @@ export default function AdminOverview({ refreshKey, queue, onOpenQueue, sla = 24
   });
   const statusData = STATUS.map((s) => ({ ...s, value: b[s.key] ?? 0 })).filter((s) => s.value > 0);
   const catData = d.categories.map((c) => {
-    const m = CAT[c.category] ?? { label: c.category, icon: Storefront, color: '#868686' };
+    const m = CAT[c.category] ?? { label: c.category, icon: Storefront, color: '#16294F' };
     return { label: m.label, value: c.total, color: m.color, icon: <m.icon size={13} weight="duotone" /> };
   });
   const reportTotal = (d.reports.open ?? 0) + (d.reports.resolved ?? 0) + (d.reports.dismissed ?? 0);
@@ -157,14 +157,14 @@ export default function AdminOverview({ refreshKey, queue, onOpenQueue, sla = 24
   return (
     <div className="mt-6 pb-10 space-y-4">
       {/* ═══ Bilah komando: sorotan utama (kiri) + buku besar metrik berkelompok (kanan) ═══ */}
-      <Plate tone="paper" className="!p-0 [&_.text-white]:!text-navy-900 [&_.text-blue-50]:!text-navy-900 [&_.text-navy-600]:!text-navy-600 [&_.text-navy-600]:!text-navy-600 [&_.text-navy-600]:!text-navy-600 [&_.border-white\/10]:!border-navy-800\/10 [&_.border-white\/\[0.07\]]:!border-navy-800\/10">
+      <Plate tone="paper" className="!p-0 [&_.text-navy-900]:!text-navy-900 [&_.text-navy-900]:!text-navy-900 [&_.text-navy-600]:!text-navy-600 [&_.text-navy-600]:!text-navy-600 [&_.text-navy-600]:!text-navy-600 [&_.border-white\/10]:!border-navy-800\/10 [&_.border-white\/\[0.07\]]:!border-navy-800\/10">
         <div className="grid lg:grid-cols-12">
           {/* sorotan: tingkat tayang sebagai cincin progres + tindakan cepat */}
-          <div className="lg:col-span-5 relative p-6 sm:p-7 flex flex-col gap-6 lg:border-r border-dashed border-white/10 overflow-hidden">
+          <div className="lg:col-span-5 relative p-6 sm:p-7 flex flex-col gap-6 lg:border-r border-dashed border-navy-800/10 overflow-hidden">
             
             <div className="relative flex items-center justify-between gap-3">
               <span className="font-data text-[11px] font-bold tracking-[0.22em] text-navy-800">RUANG KENDALI</span>
-              <span className="inline-flex items-center gap-1.5 text-[11px] px-2.5 py-1 rounded-full ring-1 ring-navy-800/15 text-navy-700 bg-gray-100">
+              <span className="inline-flex items-center gap-1.5 text-[11px] px-2.5 py-1 rounded-full ring-1 ring-navy-800/15 text-navy-700 bg-yellow-50">
                 <StatusDot pulse /> <Database size={13} weight="duotone" /> Database
               </span>
             </div>
@@ -175,24 +175,24 @@ export default function AdminOverview({ refreshKey, queue, onOpenQueue, sla = 24
               <svg viewBox="0 0 100 100" className="relative w-28 h-28 -rotate-90" aria-hidden="true">
                 <defs>
                   <linearGradient id="ring-tayang" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0" stopColor="#e0e0e0" />
-                    <stop offset="1" stopColor="#acacac" />
+                    <stop offset="0" stopColor="#FFC914" />
+                    <stop offset="1" stopColor="#16294F" />
                   </linearGradient>
                 </defs>
                 {Array.from({ length: 40 }, (_, i) => (
-                  <line key={i} x1="50" y1="2" x2="50" y2={i % 5 ? 4 : 5.5} stroke="rgba(255,255,255,.22)" strokeWidth="0.8" transform={`rotate(${i * 9} 50 50)`} />
+                  <line key={i} x1="50" y1="2" x2="50" y2={i % 5 ? 4 : 5.5} stroke="rgba(22,41,79,.18)" strokeWidth="0.8" transform={`rotate(${i * 9} 50 50)`} />
                 ))}
-                <circle cx="50" cy="50" r="39" fill="none" stroke="rgba(255,255,255,.07)" strokeWidth="8" />
+                <circle cx="50" cy="50" r="39" fill="none" stroke="rgba(22,41,79,.08)" strokeWidth="8" />
                 <motion.circle cx="50" cy="50" r="39" fill="none" stroke="url(#ring-tayang)" strokeWidth="8" strokeLinecap="round" pathLength="100" strokeDasharray="100" initial={{ strokeDashoffset: 100 }} animate={{ strokeDashoffset: 100 - approvalRate }} transition={{ duration: 1.3, ease: [0.16, 1, 0.3, 1] }} />
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center" aria-hidden="true">
-                <span className="font-data font-bold text-2xl text-white leading-none"><CountUp value={approvalRate} suffix="%" /></span>
+                <span className="font-data font-bold text-2xl text-navy-900 leading-none"><CountUp value={approvalRate} suffix="%" /></span>
                 <span className="text-[9px] uppercase tracking-widest text-navy-600 mt-1">tayang</span>
               </div>
               </div>
               <div className="min-w-0">
                 <p className="text-[11px] uppercase tracking-widest text-navy-600 font-semibold">Tingkat tayang</p>
-                <p className="font-heading font-extrabold text-xl text-white leading-snug mt-1">
+                <p className="font-heading font-extrabold text-xl text-navy-900 leading-snug mt-1">
                   <span className="font-data text-navy-800">{b.approved ?? 0}</span> dari <span className="font-data">{totalBiz}</span> usaha sudah tampil di peta
                 </p>
                 <p className="sr-only">Tingkat tayang {approvalRate} persen</p>
@@ -200,7 +200,7 @@ export default function AdminOverview({ refreshKey, queue, onOpenQueue, sla = 24
             </div>
 
             <div className="relative grid grid-cols-2 gap-2">
-              <button type="button" onClick={onOpenQueue} className="group text-left rounded-xl bg-navy-900 text-white px-3.5 py-3 shadow-key active:translate-y-[2px] active:shadow-none transition-transform">
+              <button type="button" onClick={onOpenQueue} className="group text-left rounded-xl bg-navy-900 text-navy-900 px-3.5 py-3 shadow-key active:translate-y-[2px] active:shadow-none transition-transform">
                 <span className="flex items-center justify-between">
                   <span className="w-8 h-8 rounded-lg bg-navy-900/10 flex items-center justify-center"><Hourglass size={17} weight="duotone" /></span>
                   <CaretRight size={16} weight="bold" className="transition-transform group-hover:translate-x-1" />
@@ -208,17 +208,17 @@ export default function AdminOverview({ refreshKey, queue, onOpenQueue, sla = 24
                 <span className="block font-data font-bold text-2xl leading-none mt-3">{b.pending ?? 0}</span>
                 <span className="block text-[11px] font-bold mt-1">Menunggu verifikasi</span>
               </button>
-              <div className={`rounded-xl px-3.5 py-3 ring-1 ${(d.reports.open ?? 0) ? 'ring-danger/40 bg-gray-100' : 'ring-white/10 bg-white/5'}`}>
-                <span className={`w-8 h-8 rounded-lg flex items-center justify-center ${(d.reports.open ?? 0) ? 'bg-danger/20 text-navy-700' : 'bg-white/10 text-navy-600'}`}>
+              <div className={`rounded-xl px-3.5 py-3 ring-1 ${(d.reports.open ?? 0) ? 'ring-yellow-500/30 bg-yellow-50' : 'ring-navy-800/10 bg-navy-800/5'}`}>
+                <span className={`w-8 h-8 rounded-lg flex items-center justify-center ${(d.reports.open ?? 0) ? 'bg-yellow-100 text-navy-700' : 'bg-navy-800/5 text-navy-600'}`}>
                   {(d.reports.open ?? 0) ? <Flag size={17} weight="duotone" /> : <SealCheck size={17} weight="duotone" />}
                 </span>
-                <span className={`block font-data font-bold text-2xl leading-none mt-3 ${(d.reports.open ?? 0) ? 'text-navy-700' : 'text-white'}`}>{d.reports.open ?? 0}</span>
+                <span className={`block font-data font-bold text-2xl leading-none mt-3 ${(d.reports.open ?? 0) ? 'text-navy-700' : 'text-navy-900'}`}>{d.reports.open ?? 0}</span>
                 <span className="block text-[11px] font-semibold text-navy-600 mt-1">{(d.reports.open ?? 0) ? 'Laporan terbuka' : 'Laporan · semua beres'}</span>
               </div>
             </div>
 
             <div className="relative flex items-center gap-2">
-              <div className="flex bg-gray-100 ring-1 ring-white/10 rounded-xl p-1" role="radiogroup" aria-label="Periode data">
+              <div className="flex bg-yellow-50 ring-1 ring-navy-800/10 rounded-xl p-1" role="radiogroup" aria-label="Periode data">
                 {PERIODS.map((p) => (
                   <button key={p.d} type="button" role="radio" aria-checked={days === p.d} onClick={() => setDays(p.d)} className="relative w-11 py-1.5 text-xs font-data font-bold rounded-lg" title={`${p.d} hari terakhir`}>
                     {days === p.d && <motion.span layoutId="period-pill" className="absolute inset-0 bg-white rounded-lg" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
@@ -232,15 +232,15 @@ export default function AdminOverview({ refreshKey, queue, onOpenQueue, sla = 24
           </div>
 
           {/* buku besar: tiga kelompok, metrik utama besar & pendamping lebih kecil */}
-          <div className="lg:col-span-7 grid sm:grid-cols-3 border-t lg:border-t-0 border-dashed border-white/10">
+          <div className="lg:col-span-7 grid sm:grid-cols-3 border-t lg:border-t-0 border-dashed border-navy-800/10">
             {[
               { title: 'Usaha', items: [BOARD[0], BOARD[1]], foot: 'status' },
               { title: 'Pengguna', items: [BOARD[2], BOARD[3]], foot: 'users' },
               { title: 'Kualitas', items: [BOARD[5], BOARD[4]], foot: 'rating' },
             ].map((g, gi) => (
-              <div key={g.title} className="p-5 sm:p-6 flex flex-col [&:not(:last-child)]:border-b sm:[&:not(:last-child)]:border-b-0 sm:[&:not(:last-child)]:border-r border-dashed border-white/10">
+              <div key={g.title} className="p-5 sm:p-6 flex flex-col [&:not(:last-child)]:border-b sm:[&:not(:last-child)]:border-b-0 sm:[&:not(:last-child)]:border-r border-dashed border-navy-800/10">
                 <p className="flex items-center gap-2 font-data text-[10px] font-bold uppercase tracking-[0.2em] text-navy-600">
-                  <span className="w-4 h-px bg-blue-400/60" /> {g.title}
+                  <span className="w-4 h-px bg-yellow-500" /> {g.title}
                 </p>
                 {g.items.map((s, i) => {
                   const dl = delta(s.k.cur, s.k.prev);
@@ -254,7 +254,7 @@ export default function AdminOverview({ refreshKey, queue, onOpenQueue, sla = 24
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: 0.15 + gi * 0.08 + i * 0.05 }}
-                      className={`group ${primary ? 'mt-4' : 'mt-4 pt-4 border-t border-white/[0.07]'}`}
+                      className={`group ${primary ? 'mt-4' : 'mt-4 pt-4 border-t border-navy-800/10'}`}
                     >
                       <div className="flex items-center gap-2.5">
                         <span
@@ -263,14 +263,14 @@ export default function AdminOverview({ refreshKey, queue, onOpenQueue, sla = 24
                         >
                           <s.icon size={primary ? 19 : 15} weight="duotone" />
                         </span>
-                        <span className={`min-w-0 truncate ${primary ? 'text-[13px] font-semibold text-white' : 'text-xs text-navy-600'}`} title={s.label}>{primary ? s.label : (s.short ?? s.label)}</span>
-                        {!primary && <span className="ml-auto font-data font-bold text-lg text-white leading-none"><CountUp value={s.value} /></span>}
+                        <span className={`min-w-0 truncate ${primary ? 'text-[13px] font-semibold text-navy-900' : 'text-xs text-navy-600'}`} title={s.label}>{primary ? s.label : (s.short ?? s.label)}</span>
+                        {!primary && <span className="ml-auto font-data font-bold text-lg text-navy-900 leading-none"><CountUp value={s.value} /></span>}
                       </div>
                       {primary ? (
                         <>
                           <div className="flex items-end justify-between gap-2 mt-3">
-                            <p className="font-data font-bold text-4xl text-white leading-none"><CountUp value={s.value} /></p>
-                            <span className={`flex items-center gap-0.5 font-data text-[10px] font-bold px-1.5 py-0.5 rounded-md ${good ? 'bg-success/20 text-navy-700' : bad ? 'bg-danger/20 text-navy-700' : 'bg-white/10 text-navy-600'}`} title={`${s.k.cur} ${s.note} dalam ${days} hari vs ${s.k.prev} sebelumnya`}>
+                            <p className="font-data font-bold text-4xl text-navy-900 leading-none"><CountUp value={s.value} /></p>
+                            <span className={`flex items-center gap-0.5 font-data text-[10px] font-bold px-1.5 py-0.5 rounded-md ${good ? 'bg-yellow-100 text-navy-700' : bad ? 'bg-yellow-100 text-navy-700' : 'bg-navy-800/5 text-navy-600'}`} title={`${s.k.cur} ${s.note} dalam ${days} hari vs ${s.k.prev} sebelumnya`}>
                               <DI size={11} weight="bold" /> {dl.text}
                             </span>
                           </div>
@@ -289,14 +289,14 @@ export default function AdminOverview({ refreshKey, queue, onOpenQueue, sla = 24
                 <div className="mt-auto pt-5">
                   {g.foot === 'status' && (
                     <>
-                      <div className="flex h-1.5 rounded-full overflow-hidden bg-white/10 gap-px" role="img" aria-label={STATUS.map((st) => `${st.label} ${b[st.key] ?? 0}`).join(', ')}>
+                      <div className="flex h-1.5 rounded-full overflow-hidden bg-navy-800/5 gap-px" role="img" aria-label={STATUS.map((st) => `${st.label} ${b[st.key] ?? 0}`).join(', ')}>
                         {STATUS.map((st) => (b[st.key] ?? 0) > 0 && (
                           <motion.span key={st.key} className="h-full" style={{ background: st.color }} initial={{ width: 0 }} animate={{ width: `${((b[st.key] ?? 0) / Math.max(1, totalBiz)) * 100}%` }} transition={{ duration: 0.9, delay: 0.3 }} />
                         ))}
                       </div>
                       <p className="flex flex-wrap gap-x-2.5 gap-y-1 mt-2 text-[10px] text-navy-600">
                         {STATUS.filter((st) => (b[st.key] ?? 0) > 0).map((st) => (
-                          <span key={st.key} className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full" style={{ background: st.color }} />{st.label} <span className="font-data text-white">{b[st.key]}</span></span>
+                          <span key={st.key} className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full" style={{ background: st.color }} />{st.label} <span className="font-data text-navy-900">{b[st.key]}</span></span>
                         ))}
                       </p>
                     </>
@@ -307,13 +307,13 @@ export default function AdminOverview({ refreshKey, queue, onOpenQueue, sla = 24
                     const pPct = pr + co ? Math.round((pr / (pr + co)) * 100) : 50;
                     return (
                       <>
-                        <div className="flex h-1.5 rounded-full overflow-hidden bg-white/10 gap-px" role="img" aria-label={`Produsen ${pPct}%, konsumen ${100 - pPct}%`}>
-                          <motion.span className="h-full bg-[#868686]" initial={{ width: 0 }} animate={{ width: `${pPct}%` }} transition={{ duration: 0.9, delay: 0.3 }} />
-                          <motion.span className="h-full bg-[#717171]" initial={{ width: 0 }} animate={{ width: `${100 - pPct}%` }} transition={{ duration: 0.9, delay: 0.3 }} />
+                        <div className="flex h-1.5 rounded-full overflow-hidden bg-navy-800/5 gap-px" role="img" aria-label={`Produsen ${pPct}%, konsumen ${100 - pPct}%`}>
+                          <motion.span className="h-full bg-[#16294F]" initial={{ width: 0 }} animate={{ width: `${pPct}%` }} transition={{ duration: 0.9, delay: 0.3 }} />
+                          <motion.span className="h-full bg-[#D6A900]" initial={{ width: 0 }} animate={{ width: `${100 - pPct}%` }} transition={{ duration: 0.9, delay: 0.3 }} />
                         </div>
                         <p className="flex flex-wrap gap-x-2.5 gap-y-1 mt-2 text-[10px] text-navy-600">
-                          <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-[#868686]" />Produsen <span className="font-data text-white">{pPct}%</span></span>
-                          <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-[#717171]" />Konsumen <span className="font-data text-white">{100 - pPct}%</span></span>
+                          <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-[#16294F]" />Produsen <span className="font-data text-navy-900">{pPct}%</span></span>
+                          <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-[#D6A900]" />Konsumen <span className="font-data text-navy-900">{100 - pPct}%</span></span>
                         </p>
                       </>
                     );
@@ -325,12 +325,12 @@ export default function AdminOverview({ refreshKey, queue, onOpenQueue, sla = 24
                         <span className="flex gap-0.5">
                           {[0, 1, 2, 3, 4].map((i) => (
                             <span key={i} className="relative">
-                              <Star size={14} weight="fill" className="text-white/15" />
-                              <span className="absolute inset-0 overflow-hidden" style={{ width: `${Math.max(0, Math.min(1, avg - i)) * 100}%` }}><Star size={14} weight="fill" className="text-[#afafaf]" /></span>
+                              <Star size={14} weight="fill" className="text-navy-900/15" />
+                              <span className="absolute inset-0 overflow-hidden" style={{ width: `${Math.max(0, Math.min(1, avg - i)) * 100}%` }}><Star size={14} weight="fill" className="text-[#D6A900]" /></span>
                             </span>
                           ))}
                         </span>
-                        <span className="text-[10px] text-navy-600">{avg ? <><span className="font-data font-bold text-white">{avg.toFixed(1).replace('.', ',')}</span> rata-rata</> : 'Belum ada rating'}</span>
+                        <span className="text-[10px] text-navy-600">{avg ? <><span className="font-data font-bold text-navy-900">{avg.toFixed(1).replace('.', ',')}</span> rata-rata</> : 'Belum ada rating'}</span>
                       </div>
                     );
                   })()}
@@ -347,7 +347,7 @@ export default function AdminOverview({ refreshKey, queue, onOpenQueue, sla = 24
           <Signpost code="A1" title="Arus Aktivitas" sub={`Hitungan harian · ${days} hari · arahkan kursor untuk detail`} />
           <div className="flex flex-wrap gap-1.5 mt-4" role="group" aria-label="Tampilkan seri">
             {series.map((s) => (
-              <button key={s.key} type="button" aria-pressed={!hidden[s.key]} onClick={() => setHidden((h) => ({ ...h, [s.key]: !h[s.key] }))} className={`flex items-center gap-1.5 text-[11px] font-semibold pl-2 pr-2.5 py-1 rounded-md ring-1 transition-all active:scale-95 ${hidden[s.key] ? 'ring-blue-200 text-navy-500 opacity-60 line-through' : 'ring-navy-800/10 bg-gray-100 text-navy-800'}`}>
+              <button key={s.key} type="button" aria-pressed={!hidden[s.key]} onClick={() => setHidden((h) => ({ ...h, [s.key]: !h[s.key] }))} className={`flex items-center gap-1.5 text-[11px] font-semibold pl-2 pr-2.5 py-1 rounded-md ring-1 transition-all active:scale-95 ${hidden[s.key] ? 'ring-blue-200 text-navy-500 opacity-60 line-through' : 'ring-navy-800/10 bg-yellow-50 text-navy-800'}`}>
                 <span className="w-3 h-1 rounded-full" style={{ background: s.color }} /> {s.label}
                 <b className="font-data">{sum(cur, s.key)}</b>
               </button>
@@ -367,7 +367,7 @@ export default function AdminOverview({ refreshKey, queue, onOpenQueue, sla = 24
           </div>
           <ul className="grid grid-cols-4 gap-1.5 mt-5">
             {buckets.map((x) => (
-              <li key={x.l} className={`rounded-lg px-2 py-2 text-center ring-1 ${x.late && x.n ? 'bg-gray-100 ring-navy-800/15 text-navy-700' : 'bg-gray-100 ring-navy-800/5 text-navy-700'}`}>
+              <li key={x.l} className={`rounded-lg px-2 py-2 text-center ring-1 ${x.late && x.n ? 'bg-yellow-50 ring-navy-800/15 text-navy-700' : 'bg-yellow-50 ring-navy-800/5 text-navy-700'}`}>
                 <p className="font-data font-bold text-base leading-none">{x.n}</p>
                 <p className="text-[9px] mt-1 leading-tight">{x.l}</p>
               </li>
@@ -384,8 +384,8 @@ export default function AdminOverview({ refreshKey, queue, onOpenQueue, sla = 24
             {totalBiz ? (
               <Funnel stages={[
                 { key: 'all', label: 'Semua pengajuan', value: totalBiz, color: '#282828', note: 'total terdaftar' },
-                { key: 'rev', label: 'Sudah ditinjau', value: reviewed, color: '#868686' },
-                { key: 'ok', label: 'Tayang di peta', value: b.approved ?? 0, color: '#838383' },
+                { key: 'rev', label: 'Sudah ditinjau', value: reviewed, color: '#16294F' },
+                { key: 'ok', label: 'Tayang di peta', value: b.approved ?? 0, color: '#FFC914' },
               ]} />
             ) : <Empty text="Belum ada pengajuan usaha." />}
           </div>
@@ -432,7 +432,7 @@ export default function AdminOverview({ refreshKey, queue, onOpenQueue, sla = 24
           {reportTotal ? (
             <>
               <div className="grid grid-cols-3 gap-1.5 mt-4">
-                {[['Terbuka', d.reports.open, 'text-navy-700 bg-gray-100'], ['Selesai', d.reports.resolved, 'text-navy-700 bg-gray-100'], ['Ditolak', d.reports.dismissed, 'text-navy-600 bg-gray-100']].map(([l, n, c]) => (
+                {[['Terbuka', d.reports.open, 'text-navy-700 bg-yellow-50'], ['Selesai', d.reports.resolved, 'text-navy-700 bg-yellow-50'], ['Ditolak', d.reports.dismissed, 'text-navy-600 bg-yellow-50']].map(([l, n, c]) => (
                   <div key={l} className={`rounded-lg px-2.5 py-2 ${c}`}>
                     <p className="font-data font-bold text-lg leading-none"><CountUp value={n ?? 0} /></p>
                     <p className="text-[10px] font-semibold mt-1">{l}</p>
@@ -463,9 +463,9 @@ export default function AdminOverview({ refreshKey, queue, onOpenQueue, sla = 24
             <AnimatePresence initial={false}>
               {d.recent.map((a, i) => {
                 const m = {
-                  submission: { icon: ClipboardText, color: '#868686', text: a.title, sub: `pengajuan · ${LABELS[a.meta] ?? a.meta}` },
-                  review: { icon: ChatCircleDots, color: '#afafaf', text: a.title, sub: `ulasan ${a.meta}★` },
-                  report: { icon: Flag, color: '#707070', text: a.title, sub: `laporan · ${reasonLabel(a.meta)}` },
+                  submission: { icon: ClipboardText, color: '#16294F', text: a.title, sub: `pengajuan · ${LABELS[a.meta] ?? a.meta}` },
+                  review: { icon: ChatCircleDots, color: '#D6A900', text: a.title, sub: `ulasan ${a.meta}★` },
+                  report: { icon: Flag, color: '#16294F', text: a.title, sub: `laporan · ${reasonLabel(a.meta)}` },
                 }[a.type];
                 return (
                   <motion.li key={`${a.type}-${a.title}-${a.at}`} initial={{ opacity: 0, x: 8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.8 + i * 0.05 }} className="relative pl-5">
@@ -486,7 +486,7 @@ export default function AdminOverview({ refreshKey, queue, onOpenQueue, sla = 24
       </div>
 
       {state.status === 'refreshing' && (
-        <div className="fixed bottom-5 right-5 z-40 flex items-center gap-2 bg-navy-900 text-blue-50 text-xs font-data px-3 py-2 rounded-lg shadow-xl">
+        <div className="fixed bottom-5 right-5 z-40 flex items-center gap-2 bg-navy-900 text-navy-900 text-xs font-data px-3 py-2 rounded-lg shadow-xl">
           <ArrowsClockwise size={13} className="animate-spin" /> memperbarui…
         </div>
       )}
