@@ -248,7 +248,7 @@ export default function AdminOverview({ refreshKey, queue, onOpenQueue, sla = 24
       {/* ═══ Statistik utama ═══ */}
       <Plate tone="paper" className="!p-0">
           {/* buku besar: tiga kelompok, metrik utama besar & pendamping lebih kecil */}
-          <div className="lg:col-span-7 grid sm:grid-cols-3 border-t lg:border-t-0 border-dashed border-navy-800/10">
+          <div className="grid sm:grid-cols-3 border-dashed border-navy-800/10">
             {[
               { title: 'Usaha', items: [BOARD[0], BOARD[1]], foot: 'status' },
               { title: 'Pengguna', items: [BOARD[2], BOARD[3]], foot: 'users' },
@@ -354,8 +354,6 @@ export default function AdminOverview({ refreshKey, queue, onOpenQueue, sla = 24
               </div>
             ))}
           </div>
-
-      </div>
       </Plate>
 
       {/* ═══ A: arus aktivitas ═══ */}
