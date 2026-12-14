@@ -25,7 +25,7 @@ export function CountUp({ value, decimals = 0, duration = 1.2, suffix = '' }) {
 }
 
 // garis tren mini bergaya tangga (step): hitungan harian, bukan kurva tebakan
-export function StepSpark({ values, color = '#F5D978', height = 26 }) {
+export function StepSpark({ values, color = '#6E83A6', height = 26 }) {
   const max = Math.max(1, ...values);
   const w = 100;
   const n = Math.max(1, values.length);
@@ -42,7 +42,7 @@ export function StepSpark({ values, color = '#F5D978', height = 26 }) {
 }
 
 // kolom mini: hitungan harian diringkas ke beberapa batang agar data jarang tetap terbaca
-export function MiniBars({ values, color = '#F5D978', bars = 15, height = 40, unit = '' }) {
+export function MiniBars({ values, color = '#6E83A6', bars = 15, height = 40, unit = '' }) {
   const gid = useId();
   const size = Math.max(1, Math.ceil(values.length / bars));
   const buckets = [];
@@ -127,7 +127,7 @@ export function RouteChart({ labels, series, height = 230 }) {
         {labels.map((l, i) => i % step === 0 && (
           <text key={l} x={x(i) + bw / 2} y={H - 6} textAnchor="middle" fill="#53627D" fontSize="10" fontFamily="JetBrains Mono, monospace">{fmtDay(l)}</text>
         ))}
-        {hover != null && <rect x={x(hover)} y={pad.t} width={bw} height={H - pad.t - pad.b} fill="#F5D978" fillOpacity=".16" rx="3" />}
+        {hover != null && <rect x={x(hover)} y={pad.t} width={bw} height={H - pad.t - pad.b} fill="#6E83A6" fillOpacity=".16" rx="3" />}
         {series.map((s, si) => {
           let d = '';
           s.values.forEach((v, i) => { d += `${i === 0 ? 'M' : 'L'}${x(i)},${y(v)} L${x(i + 1)},${y(v)} `; });
@@ -144,7 +144,7 @@ export function RouteChart({ labels, series, height = 230 }) {
           className="pointer-events-none absolute top-1 z-10 min-w-40 bg-navy-900 text-blue-50 rounded-lg px-3 py-2 shadow-xl text-xs ring-1 ring-navy-800/10"
           style={{ left: `${((x(hover) + bw / 2) / W) * 100}%`, transform: `translateX(${x(hover) / W > 0.62 ? 'calc(-100% - 14px)' : '14px'})` }}
         >
-          <p className="font-data text-yellow-400">{fmtDay(labels[hover])}</p>
+          <p className="font-data text-navy-600">{fmtDay(labels[hover])}</p>
           {series.map((s) => (
             <p key={s.key} className="flex items-center gap-2 mt-1">
               <span className="w-2.5 h-0.5 rounded-full" style={{ background: s.color }} />
@@ -213,14 +213,14 @@ const arc = (from, to, r) => {
 // spidometer: jarum menunjuk persentase (mis. antrean yang masih dalam SLA)
 export function Gauge({ value, label, sub }) {
   const pct = Math.max(0, Math.min(100, value));
-  const color = pct >= 80 ? '#FFC914' : pct >= 50 ? '#D6A900' : '#16294F';
+  const color = pct >= 80 ? '#274777' : pct >= 50 ? '#1B355F' : '#16294F';
   return (
     <div className="relative w-full max-w-[15rem] mx-auto">
       <svg viewBox="0 0 200 170" className="w-full" role="img" aria-label={`${label}: ${Math.round(pct)}%`}>
-        <path d={arc(-120, 120, 78)} stroke="#FFF8E5" strokeWidth="14" fill="none" strokeLinecap="round" />
+        <path d={arc(-120, 120, 78)} stroke="#EAF0F8" strokeWidth="14" fill="none" strokeLinecap="round" />
         <path d={arc(-120, -40, 78)} stroke="#16294F" strokeOpacity=".22" strokeWidth="14" fill="none" />
-        <path d={arc(-40, 40, 78)} stroke="#D6A900" strokeOpacity=".22" strokeWidth="14" fill="none" />
-        <path d={arc(40, 120, 78)} stroke="#FFC914" strokeOpacity=".22" strokeWidth="14" fill="none" />
+        <path d={arc(-40, 40, 78)} stroke="#1B355F" strokeOpacity=".22" strokeWidth="14" fill="none" />
+        <path d={arc(40, 120, 78)} stroke="#274777" strokeOpacity=".22" strokeWidth="14" fill="none" />
         <motion.path d={arc(-120, 120, 78)} stroke={color} strokeWidth="14" fill="none" strokeLinecap="round" initial={{ pathLength: 0 }} animate={{ pathLength: Math.max(0.001, pct / 100) }} transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }} />
         {Array.from({ length: 13 }).map((_, i) => {
           const a = -120 + i * 20;
@@ -232,7 +232,7 @@ export function Gauge({ value, label, sub }) {
           <path d="M100 40 L104 100 L96 100 Z" fill="#16294F" />
         </motion.g>
         <circle cx="100" cy="100" r="8" fill="#16294F" />
-        <circle cx="100" cy="100" r="3" fill="#F5D978" />
+        <circle cx="100" cy="100" r="3" fill="#6E83A6" />
       </svg>
       <div className="absolute inset-x-0 bottom-0 text-center">
         <p className="font-heading font-extrabold text-3xl leading-none" style={{ color }}><CountUp value={pct} suffix="%" /></p>
@@ -250,7 +250,7 @@ export function Heatmap({ days }) {
   const first = days[0] ? new Date(`${days[0].day}T00:00:00`) : new Date();
   const lead = (first.getDay() + 6) % 7;
   const cells = [...Array(lead).fill(null), ...days];
-  const shade = (v) => (v === 0 ? '#FFF8E5' : `rgba(255,201,20, ${0.3 + (v / max) * 0.7})`);
+  const shade = (v) => (v === 0 ? '#EAF0F8' : `rgba(255,201,20, ${0.3 + (v / max) * 0.7})`);
   return (
     <div>
       <div className="flex gap-3">
@@ -315,7 +315,7 @@ export function SegmentRuler({ data }) {
       <div className="flex justify-between font-data text-[9px] text-navy-500" aria-hidden="true"><span>0%</span><span>50%</span><span>100%</span></div>
       <ul className="grid grid-cols-2 gap-x-3 gap-y-1 mt-3">
         {data.map((d, i) => (
-          <li key={d.key} onMouseEnter={() => setActive(i)} onMouseLeave={() => setActive(null)} className={`flex items-center gap-2 text-xs rounded-md px-1.5 py-1 transition-colors ${active === i ? 'bg-yellow-100' : ''}`}>
+          <li key={d.key} onMouseEnter={() => setActive(i)} onMouseLeave={() => setActive(null)} className={`flex items-center gap-2 text-xs rounded-md px-1.5 py-1 transition-colors ${active === i ? 'bg-navy-100' : ''}`}>
             <span className="w-2.5 h-2.5 rounded-sm shrink-0" style={{ background: d.color }} />
             <span className="flex-1 text-navy-700 truncate">{d.label}</span>
             <span className="font-data font-bold">{total ? Math.round((d.value / total) * 100) : 0}%</span>
@@ -353,11 +353,11 @@ export function RatingLadder({ dist, total }) {
     <ul className="space-y-2">
       {[5, 4, 3, 2, 1].map((r, i) => {
         const v = dist?.[r] ?? 0;
-        const color = r >= 4 ? '#FFC914' : r === 3 ? '#D6A900' : '#16294F';
+        const color = r >= 4 ? '#274777' : r === 3 ? '#1B355F' : '#16294F';
         return (
           <li key={r} className="flex items-center gap-3 text-xs">
             <span className="w-6 font-data text-navy-600">{r}★</span>
-            <div className="flex-1 h-2.5 rounded-full bg-yellow-100 overflow-hidden">
+            <div className="flex-1 h-2.5 rounded-full bg-navy-100 overflow-hidden">
               <motion.div className="h-full rounded-full" style={{ background: color }} initial={{ width: 0 }} animate={{ width: `${(v / max) * 100}%` }} transition={{ duration: 0.8, delay: 0.2 + i * 0.07 }} />
             </div>
             <span className="w-16 text-right font-data text-navy-700">{v}<span className="text-navy-500"> · {total ? Math.round((v / total) * 100) : 0}%</span></span>
@@ -381,7 +381,7 @@ export function MiniMap({ points, colors, labels }) {
   if (!box) return null;
   const pos = (p) => ({ left: `${((p.lng - box.minLng) / (box.maxLng - box.minLng)) * 100}%`, top: `${((box.maxLat - p.lat) / (box.maxLat - box.minLat)) * 100}%` });
   return (
-    <div className="relative aspect-[4/3] rounded-xl bg-yellow-50 bg-contour ring-1 ring-navy-800/10 overflow-hidden">
+    <div className="relative aspect-[4/3] rounded-xl bg-navy-50 bg-contour ring-1 ring-navy-800/10 overflow-hidden">
       <svg className="absolute inset-0 w-full h-full" viewBox="0 0 100 75" preserveAspectRatio="none" aria-hidden="true">
         <path d="M-5 52 C 20 46, 35 60, 55 50 S 90 30, 105 36" stroke="#fff" strokeWidth="3.5" fill="none" />
         <path d="M38 -5 C 42 20, 30 45, 44 80" stroke="#fff" strokeWidth="3" fill="none" />
