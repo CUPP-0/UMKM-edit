@@ -107,14 +107,6 @@ export function RouteChart({ labels, series, height = 230 }) {
   return (
     <div className="relative" ref={box} onMouseMove={onMove} onMouseLeave={() => setHover(null)}>
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full" style={{ height: H }} role="img" aria-label="Grafik aktivitas harian">
-        <defs>
-          {series.map((s) => (
-            <linearGradient key={s.key} id={`${gid}-${s.key}`} x1="0" x2="0" y1="0" y2="1">
-              <stop offset="0%" stopColor={s.color} stopOpacity=".22" />
-              <stop offset="100%" stopColor={s.color} stopOpacity="0" />
-            </linearGradient>
-          ))}
-        </defs>
         {[0, nice / 2, nice].map((t) => (
           <g key={t}>
             <line x1={pad.l} x2={W - pad.r} y1={y(t)} y2={y(t)} stroke="#16294F" strokeOpacity={t ? 0.08 : 0.3} strokeDasharray={t ? '2 5' : undefined} />
@@ -133,8 +125,8 @@ export function RouteChart({ labels, series, height = 230 }) {
           s.values.forEach((v, i) => { d += `${i === 0 ? 'M' : 'L'}${x(i)},${y(v)} L${x(i + 1)},${y(v)} `; });
           return (
             <g key={s.key}>
-              <motion.path d={`${d} L${x(n)},${y(0)} L${x(0)},${y(0)} Z`} fill={`url(#${gid}-${s.key})`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8, delay: 0.3 + si * 0.1 }} />
-              <motion.path d={d} fill="none" stroke={s.color} strokeWidth="2" strokeLinejoin="round" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.3, delay: si * 0.12, ease: 'easeInOut' }} />
+              <motion.path d={`${d} L${x(n)},${y(0)} L${x(0)},${y(0)} Z`} fill="#0F1E3D" fillOpacity=".10" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8, delay: 0.3 + si * 0.1 }} />
+              <motion.path d={d} fill="none" stroke="#0F1E3D" strokeWidth="2" strokeLinejoin="round" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.3, delay: si * 0.12, ease: 'easeInOut' }} />
             </g>
           );
         })}
