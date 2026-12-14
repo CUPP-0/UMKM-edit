@@ -157,6 +157,16 @@ export default function Login() {
               </>}
               {resetError && <p role="alert" className="mt-3 rounded-xl bg-danger/10 px-3 py-2.5 text-xs text-danger">{resetError}</p>}
               {resetMessage && <p role="status" className="mt-3 rounded-xl bg-white px-3 py-2.5 text-xs font-semibold text-navy-800">{resetMessage}</p>}
+              {resetSent && (
+                <button type="button" disabled={resetBusy} onClick={async () => {
+                  setResetError(''); setResetMessage(''); setResetBusy(true);
+                  try { const result = await requestPasswordReset(resetEmail.trim()); setResetMessage(result.message); }
+                  catch (err) { setResetError(err.response?.data?.message ?? 'Kode gagal dikirim ulang. Coba lagi nanti.'); }
+                  finally { setResetBusy(false); }
+                }} className="mt-2 text-xs font-bold text-navy-700 underline decoration-blue-300 underline-offset-4 disabled:opacity-50">
+                  Kirim ulang kode OTP
+                </button>
+              )}
               <div className="mt-3 flex gap-2">
                 <button type="button" onClick={() => { setForgotOpen(false); setResetSent(false); }} className="flex-1 rounded-xl border border-blue-200 bg-white px-3 py-2.5 text-xs font-bold text-navy-700">Batal</button>
                 <button type="button" disabled={resetBusy} onClick={async () => {
