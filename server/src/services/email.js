@@ -50,3 +50,13 @@ export async function checkEmailTransport() {
   const { transport } = smtpConfig();
   return nodemailer.createTransport(transport).verify();
 }
+
+export async function sendPasswordResetEmail({ email, otp, expiresInSeconds }) {
+  const minutes = Math.ceil(expiresInSeconds / 60);
+  return sendEmail({
+    to: email,
+    subject: 'Kode pemulihan password PesanLokal',
+    text: `Kode pemulihan password PesanLokal: ${otp}\n\nKode berlaku ${minutes} menit dan hanya bisa digunakan satu kali. Jangan bagikan kode ini. Abaikan email ini jika Anda tidak meminta reset password.`,
+    html: `<p>Kode pemulihan password PesanLokal:</p><p style="font-size:28px;letter-spacing:6px;font-weight:bold">${otp}</p><p>Kode berlaku ${minutes} menit dan hanya bisa digunakan satu kali. Jangan bagikan kode ini. Abaikan email ini jika Anda tidak meminta reset password.</p>`,
+  });
+}
