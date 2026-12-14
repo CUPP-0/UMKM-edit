@@ -71,7 +71,7 @@ function Chip({ active, onClick, icon: Icon, label, count, tone = 'navy' }) {
   );
 }
 
-export default function TrendingSection({ onSelect }) {
+export default function TrendingSection() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [cards, setCards] = useState([]);
@@ -207,8 +207,8 @@ export default function TrendingSection({ onSelect }) {
                 exit={{ opacity: 0, scale: 0.94 }}
                 transition={{ duration: 0.28, ease: 'easeOut' }}
                 whileHover={{ y: -8 }}
-                onClick={() => onSelect(b)}
-                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelect(b); } }}
+                onClick={() => navigate(`/explore?usaha=${encodeURIComponent(b.id)}`)}
+                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); navigate(`/explore?usaha=${encodeURIComponent(b.id)}`); } }}
                 tabIndex={0}
                 data-cursor="Lihat"
                 aria-label={`Lihat detail ${b.name}`}
