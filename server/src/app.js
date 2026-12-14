@@ -37,3 +37,7 @@ app.use((err, _req, res, next) => {
   console.error('API request failed:', err.cause?.code ?? err.code ?? err.name);
   res.status(500).json({ message: 'Terjadi kesalahan server' });
 });
+
+// Vercel detects this Express entry point automatically.
+// The named export remains available to the local src/index.js launcher.
+export default app;
