@@ -12,7 +12,7 @@ export function adminSeedConfig(env = process.env) {
   if (!validEmail(email)) problems.push('ADMIN_EMAIL harus email yang valid');
   if (!PHONE_PATTERN.test(phone)) problems.push('ADMIN_PHONE harus nomor HP Indonesia (08…/628…)');
   if (name.length > 100) problems.push('ADMIN_NAME maksimal 100 karakter');
-  if (password.length < 12 || Buffer.byteLength(password) > 72 || !//\p{L}/u.test(password) || !//\d/.test(password)) {
+  if (password.length < 12 || Buffer.byteLength(password) > 72 || !/\p{L}/u.test(password) || !/\d/.test(password)) {
     problems.push('ADMIN_PASSWORD minimal 12 karakter, memuat huruf dan angka, maksimal 72 byte');
   }
   if (problems.length) throw Object.assign(new Error(problems.join('; ')), { code: 'ADMIN_SEED_CONFIG' });
