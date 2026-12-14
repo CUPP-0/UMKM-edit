@@ -69,6 +69,24 @@ export function AuthProvider({ children }) {
     return data;
   };
 
+  const requestPasswordReset = async (email) => {
+    const { data } = await axios.post('/api/auth/forgot-password', { email });
+    return data;
+  };
+
+  const resetPassword = async (email, otp, newPassword) => {
+    const { data } = await axios.post('/api/auth/verify-otp', { email, otp, new_password: newPassword });
+    return data;
+  };
+
+  const changePassword = async (currentPassword, password) => {
+    const { data } = await axios.patch('/api/auth/password', {
+      current_password: currentPassword, password,
+    }, { headers: authHeader() });
+    fromServer(data);
+    return data;
+  };
+
   // status akun terbaru dari server (role, jumlah usaha); sesi yang dicabut server langsung diakhiri
   const refreshProfile = useCallback(async () => {
     const current = storedUser();
@@ -99,7 +117,7 @@ export function AuthProvider({ children }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, login, register, verifyOtp, resendOtp, logout, refreshProfile }}>
+    <AuthContext.Provider value={{ user, login, register, verifyOtp, resendOtp, requestPasswordReset, resetPassword, changePassword, logout, refreshProfile }}>
       {children}
     </AuthContext.Provider>
   );
