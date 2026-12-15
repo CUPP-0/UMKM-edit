@@ -152,8 +152,8 @@ export default function AdminCommand() {
       <MapContainer center={[-6.1995, 106.8160]} zoom={15} zoomControl={false} className="h-full w-full">
         {/* basemap terang yang sama dengan peta lain */}
         <TileLayer
-          url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
+          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
         />
         {visibleBusinesses.map((b) => (
           <Marker
@@ -231,7 +231,7 @@ export default function AdminCommand() {
               <div className="min-w-0">
                 <span
                   className="inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-1 rounded-full"
-                  style={{ background: `${(STATUS_META[selected.status] ?? STATUS_META.pending).color}18`, color: STATUS_META[selected.status].color }}
+                  style={{ background: `${(STATUS_META[selected.status] ?? STATUS_META.pending).color}18`, color: (STATUS_META[selected.status] ?? STATUS_META.pending).color }}
                 >
                   {(STATUS_META[selected.status] ?? STATUS_META.pending).label}
                 </span>
