@@ -65,7 +65,7 @@ export function parseBusiness(body = {}, { strict = true } = {}) {
   const payments = Array.isArray(body.payments) ? [...new Set(body.payments.filter((p) => PAYMENTS.includes(p)))] : [];
   if (!payments.length) errors.push('Minimal satu metode pembayaran');
   const amenities = Array.isArray(body.amenities) ? [...new Set(body.amenities.filter((p) => AMENITIES.includes(p)))] : [];
-  const menu = (Array.isArray(body.menu) ? body.menu : []).slice(0, 15).map((m) => ({
+  const menu = (Array.isArray(body.menu) ? body.menu : []).slice(0, 50).map((m) => ({
     name: str(m?.name, 60),
     price: m?.price == null || m.price === '' ? null : Number(m.price),
     desc: str(m?.desc, 80) || undefined,
