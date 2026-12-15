@@ -342,6 +342,15 @@ export default function Landing() {
             {NAV_LINKS.map((l) => (l.to
               ? <Link key={l.label} to={l.to} data-scramble className="link-sweep hover:text-yellow-500 transition-colors">{l.label}</Link>
               : <a key={l.label} href={l.href} onClick={(e) => goSection(e, l.href)} data-scramble className="link-sweep inline-block hover:text-yellow-500 transition-colors">{l.label}</a>))}
+            <button
+              type="button"
+              onClick={() => setNavSearchOpen(true)}
+              aria-label="Buka pencarian"
+              title="Cari usaha"
+              className="w-9 h-9 shrink-0 rounded-full bg-white hover:bg-blue-50 text-navy-800 border border-blue-200 shadow-sm flex items-center justify-center transition-colors"
+            >
+              <Search size={17} />
+            </button>
           </div>
           <div className="ml-auto lg:ml-0 flex items-center gap-2">
             <button
@@ -363,17 +372,6 @@ export default function Landing() {
                   Daftar
                 </MotionLink>
               </>
-            )}
-            {user && user.role !== 'admin' && hasBusiness && user.email_verified && (
-              <button
-                type="button"
-                onClick={() => setNavSearchOpen(true)}
-                aria-label="Buka pencarian"
-                title="Cari usaha"
-                className="w-10 h-10 shrink-0 rounded-full bg-white hover:bg-blue-50 text-navy-800 border border-blue-200 shadow-sm flex items-center justify-center transition-colors"
-              >
-                <Search size={17} />
-              </button>
             )}
             {user && user.role !== 'admin' && user.email_verified && (
               <MotionLink to={hasBusiness ? "/dashboard" : "/daftar-usaha"} whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.95 }} aria-label={hasBusiness ? "Dashboard Usaha" : "Daftarkan Usaha"} className="flex items-center gap-1.5 bg-yellow-500 hover:bg-yellow-400 text-navy-800 text-sm font-heading font-bold px-3 sm:px-5 py-2.5 rounded-full transition-colors">
