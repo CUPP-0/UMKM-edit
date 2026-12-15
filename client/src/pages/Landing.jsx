@@ -90,6 +90,7 @@ export default function Landing() {
   const navigate = useNavigate();
   const [q, setQ] = useState('');
   const [profileOpen, setProfileOpen] = useState(false);
+  const [navSearchOpen, setNavSearchOpen] = useState(false);
 
   // parallax lembut pada komposisi hero
   const { scrollY } = useScroll();
@@ -306,7 +307,34 @@ export default function Landing() {
             ? `max-w-7xl rounded-[32px] shadow-xl ${navOnBlue ? 'bg-white/95 text-navy-800 border-white shadow-black/15' : 'bg-navy-800/95 text-blue-50 border-navy-700 shadow-navy-900/25'}`
             : 'w-full max-w-none rounded-none border-transparent bg-transparent text-navy-800 shadow-none'}`}
         >
-          <Link to="/" className="flex items-center gap-2 font-heading font-extrabold text-lg shrink-0">
+          {navSearchOpen ? (
+            <form onSubmit={goSearch} className="flex items-center gap-3 w-full min-w-0">
+              <Search size={21} className="text-navy-500 shrink-0" />
+              <input
+                autoFocus
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                placeholder="Cari usaha, produk, atau layanan..."
+                aria-label="Cari usaha"
+                className="flex-1 min-w-0 bg-transparent outline-none text-navy-800 placeholder:text-navy-400 text-base"
+              />
+              {q.trim() && (
+                <button type="submit" aria-label="Cari" className="shrink-0 rounded-full bg-yellow-500 hover:bg-yellow-400 text-navy-900 px-4 py-2 text-sm font-bold">
+                  Cari
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => { setNavSearchOpen(false); setQ(''); }}
+                aria-label="Tutup pencarian"
+                className="w-10 h-10 shrink-0 rounded-full bg-blue-50 hover:bg-blue-100 text-navy-700 flex items-center justify-center"
+              >
+                <X size={18} />
+              </button>
+            </form>
+          ) : (
+            <>
+<Link to="/" className="flex items-center gap-2 font-heading font-extrabold text-lg shrink-0">
             <span className="bg-yellow-500 text-navy-800 p-1.5 rounded-full"><MapPin size={17} /></span>
             <span>PesanLokal<span className="text-yellow-500">.</span></span>
           </Link>
@@ -335,6 +363,17 @@ export default function Landing() {
                   Daftar
                 </MotionLink>
               </>
+            )}
+            {user && user.role !== 'admin' && hasBusiness && user.email_verified && (
+              <button
+                type="button"
+                onClick={() => setNavSearchOpen(true)}
+                aria-label="Buka pencarian"
+                title="Cari usaha"
+                className="w-10 h-10 shrink-0 rounded-full bg-white hover:bg-blue-50 text-navy-800 border border-blue-200 shadow-sm flex items-center justify-center transition-colors"
+              >
+                <Search size={17} />
+              </button>
             )}
             {user && user.role !== 'admin' && user.email_verified && (
               <MotionLink to={hasBusiness ? "/dashboard" : "/daftar-usaha"} whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.95 }} aria-label={hasBusiness ? "Dashboard Usaha" : "Daftarkan Usaha"} className="flex items-center gap-1.5 bg-yellow-500 hover:bg-yellow-400 text-navy-800 text-sm font-heading font-bold px-3 sm:px-5 py-2.5 rounded-full transition-colors">
@@ -406,6 +445,9 @@ export default function Landing() {
               </div>
             )}
           </div>
+
+            </>
+          )}
         </nav>
         {/* panel menu HP */}
         <div
