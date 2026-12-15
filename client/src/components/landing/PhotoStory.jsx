@@ -7,12 +7,12 @@ const IMG = (id, w = 1600) => `https://images.unsplash.com/${id}?auto=format&fit
 const SLIDES = [
   {
     img: IMG('photo-1512058564366-18510be2db19'),
-    tag: 'Warung Makan Rumahan',
-    title: 'Masakan Hangat dari Dapur Tetangga',
-    desc: 'Nasi uduk, sayur asem, dan lauk yang dimasak tiap pagi. Temukan warung makan rumahan di sekitarmu — jam buka & harga diisi langsung oleh pemiliknya.',
+    tag: 'Kuliner Lokal',
+    title: 'Temukan Kuliner Favorit di Sekitarmu',
+    desc: 'Jelajahi beragam pilihan makanan dan minuman dari usaha lokal terdekat. Cek lokasi, jam operasional, harga, dan hubungi pemiliknya langsung.' ,
     q: 'warung makan',
     chips: [{ icon: Clock, t: 'Buka sejak pagi' }, { icon: Wallet, t: 'Harga terjangkau' }, { icon: MessageCircle, t: 'Pesan via WhatsApp' }],
-    note: { icon: Flame, t: 'Masih hangat', s: 'Lauk dimasak tiap pagi' },
+    note: { icon: Flame, t: 'Kuliner sekitar', s: 'Temukan yang dekat darimu' },
   },
   {
     img: IMG('photo-1529563021893-cc83c992d75d'),
