@@ -544,9 +544,10 @@ export default function BusinessDetailPanel({
                 <motion.div key="menu" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.12 }} className="px-6 py-4 pb-8">
                   {menu.length ? (
                     <ul className="divide-y divide-blue-100">
-                      {menu.map((m) => (
-                        <li key={m.name} className="flex items-start justify-between gap-4 py-3">
-                          <div className="min-w-0">
+                      {menu.map((m, index) => (
+                        <li key={`${m.name}-${index}`} className="flex items-start gap-3 py-3">
+                          {m.image && <img src={m.image} alt={m.name} loading="lazy" className="w-20 h-20 rounded-xl object-cover shrink-0 bg-blue-50" />}
+                          <div className="min-w-0 flex-1">
                             <p className="text-sm font-semibold text-navy-800">{m.name}</p>
                             {m.desc && <p className="text-xs text-navy-500 mt-0.5">{m.desc}</p>}
                           </div>
