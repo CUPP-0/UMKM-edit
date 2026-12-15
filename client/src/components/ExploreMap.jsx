@@ -156,6 +156,8 @@ export default function ExploreMap() {
   const [area, setArea] = useState(null);
   const [areaState, setAreaState] = useState({});
   const [serverPool, setServerPool] = useState(null);
+  const [searchLoading, setSearchLoading] = useState(false);
+  const [searchError, setSearchError] = useState(null);
   const [selected, setSelected] = useState(null);
   const [preview, setPreview] = useState(null);
   const [hoveredId, setHoveredId] = useState(null);
@@ -392,22 +394,41 @@ export default function ExploreMap() {
     }
   };
 
-  // pencarian pintar selalu dijalankan di database
+  // pencarian pintar: tampilkan status loading sampai respons database benar-benar diterima
   useEffect(() => {
-    if (!q) { setServerPool(null); return undefined; }
+    if (!q) {
+      setServerPool(null);
+      setSearchLoading(false);
+      setSearchError(null);
+      return undefined;
+    }
     const ctrl = new AbortController();
+    setServerPool(null);
+    setSearchLoading(true);
+    setSearchError(null);
     const t = setTimeout(() => {
       axios
         .get('/api/businesses/search', { params: { q, lat: searchOrigin[0], lng: searchOrigin[1] }, signal: ctrl.signal })
-        .then((res) => setServerPool({ q, items: res.data.results.map(row => toPlace({ ...row, source: 'api' })) }))
-        .catch(() => {});
+        .then((res) => {
+          const rows = Array.isArray(res.data?.results) ? res.data.results : [];
+          setServerPool({ q, items: rows.map(row => toPlace({ ...row, source: 'api' })) });
+        })
+        .catch((error) => {
+          if (!axios.isCancel(error)) {
+            setServerPool({ q, items: [] });
+            setSearchError('Pencarian belum bisa dimuat. Periksa koneksi lalu coba lagi.');
+          }
+        })
+        .finally(() => {
+          if (!ctrl.signal.aborted) setSearchLoading(false);
+        });
     }, 250);
     return () => { clearTimeout(t); ctrl.abort(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [q, searchOrigin[0], searchOrigin[1]]);
 
   const visible = useMemo(() => {
-    const pool = q && serverPool?.q === q ? serverPool.items : onlyFav ? favoritePlaces : businesses;
+    const pool = q ? (serverPool?.q === q ? serverPool.items : []) : onlyFav ? favoritePlaces : businesses;
     const base = pool.filter((b) => {
       if (filter !== 'semua' && b.category !== filter) return false;
       if (onlyOpen && !openStatus(b.open_hours, b.is_open)?.open) return false;
@@ -504,7 +525,37 @@ export default function ExploreMap() {
           onRoute={(b) => { onPick(b, true); getRoute(b, routeMode); }}
         />
       ))}
-      {visible.length === 0 && (
+      {q && searchLoading && (
+        <div className="px-4 py-6 space-y-4" role="status" aria-live="polite" aria-label="Sedang mencari usaha">
+          <div className="flex items-center gap-3 px-1 pb-2">
+            <span className="relative flex h-9 w-9 items-center justify-center rounded-full bg-yellow-100 text-yellow-600">
+              <Search size={17} className="animate-pulse" />
+              <span className="absolute inset-0 rounded-full border-2 border-yellow-400/60 border-t-transparent animate-spin" />
+            </span>
+            <div>
+              <p className="text-sm font-bold text-navy-800">Sedang mencari usaha...</p>
+              <p className="text-xs text-navy-500">Menelusuri usaha yang paling cocok untukmu</p>
+            </div>
+          </div>
+          {[0, 1, 2].map((n) => (
+            <div key={n} className="flex gap-3 animate-pulse">
+              <div className="flex-1 space-y-2 py-1">
+                <div className="h-3 w-3/4 rounded-full bg-blue-100" />
+                <div className="h-2.5 w-1/2 rounded-full bg-blue-50" />
+                <div className="h-2.5 w-2/3 rounded-full bg-blue-50" />
+              </div>
+              <div className="h-20 w-20 rounded-xl bg-blue-100" />
+            </div>
+          ))}
+        </div>
+      )}
+      {q && !searchLoading && searchError && (
+        <div className="px-6 py-10 text-center" role="alert">
+          <p className="text-sm text-navy-700">{searchError}</p>
+          <button type="button" onClick={() => submitSearch(search)} className="mt-3 text-xs font-bold text-navy-700 border border-blue-300 hover:bg-blue-50 px-4 py-2 rounded-full transition-colors">Coba lagi</button>
+        </div>
+      )}
+      {!searchLoading && !searchError && visible.length === 0 && (
         <div className="text-center px-6 py-10">
           <p className="text-sm text-navy-700">Tidak ada usaha yang cocok dengan pencarianmu.</p>
           <p className="text-xs text-navy-500 mt-1">Coba kata lain, perluas area, atau hapus filter.</p>
@@ -518,7 +569,7 @@ export default function ExploreMap() {
   const sheetVh = panelView === 'directions' ? 50 : 72;
   const gmapsUrl = route ? `https://www.google.com/maps/dir/?api=1&origin=${userPos[0]},${userPos[1]}&destination=${route.dest[0]},${route.dest[1]}&travelmode=${googleTravelMode(route.mode)}` : '#';
   const showRouteCard = route && !navigating && !routing && (!selected || collapsed || (!isDesktop() && !panelOpen));
-  const resultCount = `${visible.length} hasil · urut ${nearbyOf ? `jarak ${originLabel}` : sortedBy}`;
+  const resultCount = searchLoading && q ? 'Sedang mencari usaha...' : `${visible.length} hasil · urut ${nearbyOf ? `jarak ${originLabel}` : sortedBy}`;
 
   const searchBox = (variant) => (
     <SearchBox
