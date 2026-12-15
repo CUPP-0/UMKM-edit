@@ -31,6 +31,11 @@ const statusIcon = (status, selected) => {
 };
 
 const label = (s = '') => s.charAt(0).toUpperCase() + s.slice(1);
+const WEEKDAYS = [['mon', 'Senin'], ['tue', 'Selasa'], ['wed', 'Rabu'], ['thu', 'Kamis'], ['fri', 'Jumat'], ['sat', 'Sabtu'], ['sun', 'Minggu']];
+const formatHours = (hours) => WEEKDAYS.map(([key, day]) => { const value = hours?.[key]; return !value || /^tutup$/i.test(String(value)) ? null : `${day}: ${String(value).replace(/\./g, ':')}`; }).filter(Boolean).join(' · ');
+const formatPrice = (range) => range && range.min != null && range.max != null ? `Rp${Number(range.min).toLocaleString('id-ID')}–Rp${Number(range.max).toLocaleString('id-ID')}` : '';
+const tagLabels = { dine_in: 'Makan di tempat', takeaway: 'Bawa pulang', delivery: 'Pesan antar', pickup: 'Ambil di tempat', qris: 'QRIS', ewallet: 'E-wallet', transfer: 'Transfer bank', cash: 'Tunai', debit: 'Kartu debit', wifi: 'Wi-Fi', parking: 'Parkir', toilet: 'Toilet', prayer: 'Musala', ac: 'Ruangan AC', outdoor: 'Area luar', wheelchair: 'Akses kursi roda', kids: 'Ramah anak' };
+const activeLabels = (value) => Array.isArray(value) ? value.map((v) => tagLabels[v] ?? v) : value && typeof value === 'object' ? Object.entries(value).filter(([, enabled]) => enabled).map(([key]) => tagLabels[key] ?? key) : [];
 
 // sekali saat data datang: bingkai peta mengikuti sebaran usaha
 function FitAll({ points }) {
@@ -244,10 +249,15 @@ export default function AdminCommand() {
               {selected.phone && <p className="flex items-center gap-2 text-xs text-navy-600"><Phone size={13} className="shrink-0 text-navy-500" /> {selected.phone}</p>}
               {selected.website && <p className="flex items-center gap-2 text-xs min-w-0"><Globe size={13} className="shrink-0 text-navy-500" /><a href={selected.website} target="_blank" rel="noreferrer" className="text-info hover:underline truncate">{selected.website}</a></p>}
               {selected.instagram && <p className="flex items-center gap-2 text-xs min-w-0"><Instagram size={13} className="shrink-0 text-navy-500" /><span className="text-navy-600 truncate">{selected.instagram}</span></p>}
-              {selected.price_range && <p className="flex items-center gap-2 text-xs text-navy-600"><Wallet size={13} className="shrink-0 text-navy-500" /> {typeof selected.price_range === 'string' ? selected.price_range : (selected.price_range.label || selected.price_range.min && selected.price_range.max ? `Rp${Number(selected.price_range.min).toLocaleString('id-ID')}–Rp${Number(selected.price_range.max).toLocaleString('id-ID')}` : 'Rentang harga tersedia')}</p>}
-              {selected.open_hours && <p className="flex items-start gap-2 text-xs text-navy-600"><Clock3 size={13} className="mt-0.5 shrink-0 text-navy-500" /><span>{typeof selected.open_hours === 'string' ? selected.open_hours : 'Informasi jam operasional tersedia'}</span></p>}
-              {selected.created_at && <p className="flex items-center gap-2 text-[11px] text-navy-500"><CalendarDays size={13} className="shrink-0" /> Terdaftar {new Date(selected.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</p>}
+              {selected.price_range && <p className="flex items-center gap-2 text-xs text-navy-600"><Wallet size={13} className="shrink-0 text-navy-500" /> {formatPrice(selected.price_range) || "Rentang harga tersedia"}</p>}
+              {selected.open_hours && <p className="flex items-start gap-2 text-xs text-navy-600"><Clock3 size={13} className="mt-0.5 shrink-0 text-navy-500" /><span>{formatHours(selected.open_hours) || "Jam operasional belum diisi"}</span></p>}
+              {selected.established_year && <p className="text-xs text-navy-600">Berdiri sejak {selected.established_year}</p>}
+              {selected.created_at && <p className="flex items-center gap-2 text-[11px] text-navy-500"><CalendarDays size={13} className="shrink-0" /> Terdaftar {new Date(selected.created_at).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}</p>}
             </div>
+            {selected.description && <div className="mt-3"><p className="text-[11px] font-bold text-navy-700 mb-1">Tentang usaha</p><p className="text-xs text-navy-600 leading-relaxed">{selected.description}</p></div>}
+            {activeLabels(selected.services).length > 0 && <div className="mt-3"><p className="text-[11px] font-bold text-navy-700 mb-1">Layanan</p><div className="flex flex-wrap gap-1.5">{activeLabels(selected.services).map((item) => <span key={item} className="text-[10px] bg-blue-50 border border-blue-100 text-navy-600 px-2 py-1 rounded-full">{item}</span>)}</div></div>}
+            {activeLabels(selected.payments).length > 0 && <div className="mt-3"><p className="text-[11px] font-bold text-navy-700 mb-1">Pembayaran</p><div className="flex flex-wrap gap-1.5">{activeLabels(selected.payments).map((item) => <span key={item} className="text-[10px] bg-blue-50 border border-blue-100 text-navy-600 px-2 py-1 rounded-full">{item}</span>)}</div></div>}
+            {activeLabels(selected.amenities).length > 0 && <div className="mt-3"><p className="text-[11px] font-bold text-navy-700 mb-1">Fasilitas</p><div className="flex flex-wrap gap-1.5">{activeLabels(selected.amenities).map((item) => <span key={item} className="text-[10px] bg-blue-50 border border-blue-100 text-navy-600 px-2 py-1 rounded-full">{item}</span>)}</div></div>}
             {selected.description && <div className="mt-3"><p className="text-[11px] font-bold text-navy-700 mb-1">Tentang usaha</p><p className="text-xs text-navy-600 leading-relaxed">{selected.description}</p></div>}
 
             {selected.status === 'pending' && (
