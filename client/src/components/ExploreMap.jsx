@@ -5,7 +5,7 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import axios from 'axios';
 import { motion, AnimatePresence } from 'motion/react';
-import { Star, Navigation, X, LocateFixed, List, AlertTriangle, ChevronLeft, ChevronRight, Tag, Radar } from 'lucide-react';
+import { Star, Navigation, X, Search, LocateFixed, List, AlertTriangle, ChevronLeft, ChevronRight, Tag, Radar } from 'lucide-react';
 import FloatingHeader from './FloatingHeader.jsx';
 import BackButton from './BackButton.jsx';
 import ProfileMenu from './ProfileMenu.jsx';
@@ -145,6 +145,7 @@ export default function ExploreMap() {
   const { user } = useAuth();
   const [params, setParams] = useSearchParams();
   const [businesses, setBusinesses] = useState([]);
+  const [businessLoading, setBusinessLoading] = useState(true);
   const [filter, setFilter] = useState('semua');
   const [onlyOpen, setOnlyOpen] = useState(false);
   const [onlyPromo, setOnlyPromo] = useState(false);
@@ -224,13 +225,17 @@ export default function ExploreMap() {
 
   useEffect(() => {
     const controller = new AbortController();
+    setBusinessLoading(true);
     axios.get('/api/businesses', { params: { lat: userPos[0], lng: userPos[1], radius: 5 }, signal: controller.signal })
-      .then(({ data }) => setBusinesses(data.map(row => toPlace({ ...row, source: 'api' }))))
+      .then(({ data }) => setBusinesses(Array.isArray(data) ? data.map(row => toPlace({ ...row, source: 'api' })) : []))
       .catch(error => {
         if (!axios.isCancel(error)) {
           setBusinesses([]);
           flash('Daftar usaha gagal dimuat. Periksa koneksi lalu muat ulang.');
         }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setBusinessLoading(false);
       });
     return () => controller.abort();
   }, [userPos]);
@@ -512,6 +517,30 @@ export default function ExploreMap() {
           <button type="button" onClick={() => setNearbyOf(null)} className="p-1 rounded-full hover:bg-blue-200 text-navy-500" aria-label="Hapus filter sekitar"><X size={14} /></button>
         </div>
       )}
+      {!q && businessLoading && businesses.length === 0 && (
+        <div className="px-4 py-6 space-y-4" role="status" aria-live="polite" aria-label="Memuat daftar usaha">
+          <div className="flex items-center gap-3 px-1 pb-2">
+            <span className="relative flex h-9 w-9 items-center justify-center rounded-full bg-yellow-100 text-yellow-600">
+              <Search size={17} className="animate-pulse" />
+              <span className="absolute inset-0 rounded-full border-2 border-yellow-400/60 border-t-transparent animate-spin" />
+            </span>
+            <div>
+              <p className="text-sm font-bold text-navy-800">Memuat usaha sekitar...</p>
+              <p className="text-xs text-navy-500">Mengambil lokasi dan informasi usaha</p>
+            </div>
+          </div>
+          {[0, 1, 2].map((n) => (
+            <div key={n} className="flex gap-3 animate-pulse">
+              <div className="flex-1 space-y-2 py-1">
+                <div className="h-3 w-3/4 rounded-full bg-blue-100" />
+                <div className="h-2.5 w-1/2 rounded-full bg-blue-50" />
+                <div className="h-2.5 w-2/3 rounded-full bg-blue-50" />
+              </div>
+              <div className="h-20 w-20 rounded-xl bg-blue-100" />
+            </div>
+          ))}
+        </div>
+      )}
       {visible.map(({ biz, dist, why }, i) => (
         <BusinessListItem
           key={biz.id}
@@ -555,7 +584,7 @@ export default function ExploreMap() {
           <button type="button" onClick={() => submitSearch(search)} className="mt-3 text-xs font-bold text-navy-700 border border-blue-300 hover:bg-blue-50 px-4 py-2 rounded-full transition-colors">Coba lagi</button>
         </div>
       )}
-      {!searchLoading && !searchError && visible.length === 0 && (
+      {!businessLoading && !searchLoading && !searchError && visible.length === 0 && (
         <div className="text-center px-6 py-10">
           <p className="text-sm text-navy-700">Tidak ada usaha yang cocok dengan pencarianmu.</p>
           <p className="text-xs text-navy-500 mt-1">Coba kata lain, perluas area, atau hapus filter.</p>
@@ -696,6 +725,17 @@ export default function ExploreMap() {
           </>
         )}
 
+        {businessLoading && !q && (
+          <div className="absolute top-20 left-1/2 -translate-x-1/2 z-[1080] pointer-events-none">
+            <div className="flex items-center gap-2.5 rounded-full bg-white/95 border border-blue-100 shadow-lg px-4 py-2.5 text-sm font-semibold text-navy-800">
+              <span className="relative flex h-5 w-5 items-center justify-center text-yellow-600">
+                <Search size={14} />
+                <span className="absolute inset-0 rounded-full border-2 border-yellow-400/70 border-t-transparent animate-spin" />
+              </span>
+              Memuat usaha di peta...
+            </div>
+          </div>
+        )}
         <MapContainer center={DEFAULT_CENTER} zoom={15} zoomControl={false} className="h-full w-full" zoomSnap={0.5} wheelPxPerZoomLevel={90}>
           <BaseTiles layer={layer} />
           <BusinessMarkers
