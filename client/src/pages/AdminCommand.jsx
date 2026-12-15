@@ -3,7 +3,7 @@ import { MapContainer, TileLayer, Marker, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { motion, AnimatePresence } from 'motion/react';
-import { Clock, CheckCircle2, Flag, Check, X, Search, ListFilter, MapPin, ChevronRight } from 'lucide-react';
+import { Clock, CheckCircle2, Flag, Check, X, Search, ListFilter, MapPin, ChevronRight, Phone, Globe, Clock3, CalendarDays, Wallet, Instagram } from 'lucide-react';
 import { fetchAdminBusinesses, reviewBusiness } from '../lib/businessApi.js';
 import FloatingHeader from '../components/FloatingHeader.jsx';
 import { useStaggerIn } from '../lib/gsap.js';
@@ -147,8 +147,8 @@ export default function AdminCommand() {
       <MapContainer center={[-6.1995, 106.8160]} zoom={15} zoomControl={false} className="h-full w-full">
         {/* basemap terang yang sama dengan peta lain */}
         <TileLayer
-          url="https://tiles.stadiamaps.com/tiles/alidade_smooth/{z}/{x}/{y}{r}.png"
-          attribution='&copy; <a href="https://stadiamaps.com/">Stadia Maps</a> &copy; <a href="https://openmaptiles.org/">OpenMapTiles</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+          url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
         />
         {visibleBusinesses.map((b) => (
           <Marker
@@ -220,38 +220,48 @@ export default function AdminCommand() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 30 }}
             transition={{ duration: 0.3, ease: 'easeOut' }}
-            className="absolute bottom-4 right-4 z-[1100] w-80 bg-navy-800 border border-navy-600 rounded-2xl p-5 shadow-2xl"
+            className="absolute bottom-4 right-4 z-[1100] w-[min(390px,calc(100vw-2rem))] max-h-[72vh] overflow-y-auto bg-white/98 backdrop-blur border border-blue-200 rounded-2xl p-5 shadow-2xl text-navy-800"
           >
-            <div className="flex items-start justify-between">
-              <div>
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
                 <span
-                  className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full"
-                  style={{ background: `${STATUS_META[selected.status].color}22`, color: STATUS_META[selected.status].color }}
+                  className="inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-1 rounded-full"
+                  style={{ background: `${STATUS_META[selected.status].color}18`, color: STATUS_META[selected.status].color }}
                 >
                   {STATUS_META[selected.status].label}
                 </span>
-                <h3 className="font-heading font-bold text-blue-50 mt-1.5">{selected.name}</h3>
-                <p className="text-blue-300 text-xs mt-0.5">{label(selected.category)} · Pemilik: {selected.owner}</p>
-                {selected.address && <p className="text-blue-300/80 text-[11px] mt-1.5 flex items-start gap-1"><MapPin size={11} className="mt-0.5 shrink-0" /> {selected.address}</p>}
+                <h3 className="font-heading font-extrabold text-base mt-2 leading-tight">{selected.name}</h3>
+                <p className="text-navy-500 text-xs mt-1">{label(selected.category)}{selected.subcategory ? ` · ${selected.subcategory}` : ''}</p>
               </div>
-              <button onClick={() => setSelected(null)} className="text-blue-300 hover:text-blue-50" aria-label="Tutup">
+              <button onClick={() => setSelected(null)} className="shrink-0 p-1.5 rounded-lg text-navy-500 hover:bg-blue-50 hover:text-navy-900" aria-label="Tutup">
                 <X size={18} />
               </button>
             </div>
+
+            <div className="mt-3 rounded-xl bg-blue-50 border border-blue-100 p-3 space-y-2">
+              <p className="text-xs"><span className="font-semibold text-navy-800">Pemilik:</span> <span className="text-navy-600">{selected.owner || '—'}</span></p>
+              {selected.address && <p className="flex items-start gap-2 text-xs text-navy-600"><MapPin size={14} className="mt-0.5 shrink-0 text-navy-500" /> <span>{selected.address}</span></p>}
+              {selected.phone && <p className="flex items-center gap-2 text-xs text-navy-600"><Phone size={13} className="shrink-0 text-navy-500" /> {selected.phone}</p>}
+              {selected.website && <p className="flex items-center gap-2 text-xs min-w-0"><Globe size={13} className="shrink-0 text-navy-500" /><a href={selected.website} target="_blank" rel="noreferrer" className="text-info hover:underline truncate">{selected.website}</a></p>}
+              {selected.instagram && <p className="flex items-center gap-2 text-xs min-w-0"><Instagram size={13} className="shrink-0 text-navy-500" /><span className="text-navy-600 truncate">{selected.instagram}</span></p>}
+              {selected.price_range && <p className="flex items-center gap-2 text-xs text-navy-600"><Wallet size={13} className="shrink-0 text-navy-500" /> {typeof selected.price_range === 'string' ? selected.price_range : (selected.price_range.label || selected.price_range.min && selected.price_range.max ? `Rp${Number(selected.price_range.min).toLocaleString('id-ID')}–Rp${Number(selected.price_range.max).toLocaleString('id-ID')}` : 'Rentang harga tersedia')}</p>}
+              {selected.open_hours && <p className="flex items-start gap-2 text-xs text-navy-600"><Clock3 size={13} className="mt-0.5 shrink-0 text-navy-500" /><span>{typeof selected.open_hours === 'string' ? selected.open_hours : 'Informasi jam operasional tersedia'}</span></p>}
+              {selected.created_at && <p className="flex items-center gap-2 text-[11px] text-navy-500"><CalendarDays size={13} className="shrink-0" /> Terdaftar {new Date(selected.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</p>}
+            </div>
+            {selected.description && <div className="mt-3"><p className="text-[11px] font-bold text-navy-700 mb-1">Tentang usaha</p><p className="text-xs text-navy-600 leading-relaxed">{selected.description}</p></div>}
+
             {selected.status === 'pending' && (
-            <div className="mt-4 space-y-2">
+            <div className="mt-4 pt-3 border-t border-blue-100 space-y-2">
               <input value={reason} maxLength={1000} onChange={e => setReason(e.target.value)}
-                placeholder="Alasan jika ditolak" aria-label="Alasan penolakan" className="w-full bg-navy-700 rounded-lg px-3 py-2 text-sm text-blue-50" />
+                placeholder="Alasan jika ditolak" aria-label="Alasan penolakan" className="w-full bg-blue-50 border border-blue-100 rounded-lg px-3 py-2 text-sm text-navy-800 placeholder:text-navy-400" />
               <div className="flex gap-2">
-              {selected.status !== 'approved' && (
-                <button
-                  disabled={busy}
-                  onClick={() => setStatus(selected.id, 'approved')}
-                  className="flex-1 flex items-center justify-center gap-1.5 bg-success hover:brightness-110 text-white text-sm font-bold py-2.5 rounded-xl transition-all"
-                >
-                  <Check size={16} /> Setujui
-                </button>
-              )}
+              <button
+                disabled={busy}
+                onClick={() => setStatus(selected.id, 'approved')}
+                className="flex-1 flex items-center justify-center gap-1.5 bg-success hover:brightness-110 text-white text-sm font-bold py-2.5 rounded-xl transition-all"
+              >
+                <Check size={16} /> Setujui
+              </button>
               <button
                 disabled={busy || !reason.trim()}
                 onClick={() => setStatus(selected.id, 'rejected')}
