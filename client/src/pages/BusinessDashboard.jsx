@@ -10,12 +10,13 @@ import {
   Loader2, AlertTriangle, FileClock, MoreHorizontal, ExternalLink, ChevronDown,
 } from 'lucide-react';
 import ProfileMenu from '../components/ProfileMenu.jsx';
+import MenuManagerModal from '../components/MenuManagerModal.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { weeklyHours, openStatus } from '../lib/place.js';
 import { PAYMENT_OPTIONS, AMENITY_OPTIONS, labelOf } from '../lib/businessForm.js';
 import { geocodeArea, reverseGeocode } from '../lib/geocode.js';
 import {
-  fetchMyBusinesses, updateOps, removeBusiness, fetchOwnerReviews, activityOf, completeness, catMeta, reviewReasons,
+  fetchMyBusinesses, updateOps, updateBusinessMenu, removeBusiness, fetchOwnerReviews, activityOf, completeness, catMeta, reviewReasons,
 } from '../lib/myBusinesses.js';
 import { useCountTo, useStaggerIn, useTilt } from '../lib/gsap.js';
 
@@ -399,6 +400,7 @@ export default function BusinessDashboard() {
   const [toDelete, setToDelete] = useState(null);
   const [deleting, setDeleting] = useState(false);
   const [promoFor, setPromoFor] = useState(null);
+  const [menuFor, setMenuFor] = useState(null);
   const [busyKey, setBusyKey] = useState(null);
   const [toast, setToast] = useState(null);
   const [filter, setFilter] = useState('semua');
@@ -452,6 +454,20 @@ export default function BusinessDashboard() {
     } finally {
       setBusyKey(null);
     }
+  };
+
+  const saveBusinessMenu = async (menu) => {
+    if (!menuFor) return;
+    setBusyKey(menuFor.key);
+    try {
+      const data = await updateBusinessMenu(menuFor, menu);
+      setList((current) => current.map((biz) => biz.key === menuFor.key ? { ...biz, menu: data.menu, updated_at: data.updated_at } : biz));
+      setDetail((current) => current?.key === menuFor.key ? { ...current, menu: data.menu } : current);
+      flash('Menu usaha berhasil diperbarui');
+    } catch (err) {
+      flash(err.response?.data?.message ?? 'Gagal menyimpan menu', 'err');
+      throw err;
+    } finally { setBusyKey(null); }
   };
 
   const confirmDelete = async () => {
@@ -564,6 +580,7 @@ export default function BusinessDashboard() {
               ) : b.status === 'approved' ? (
                 <button type="button" onClick={() => openUpdate(b)} className="inline-flex items-center gap-1 bg-yellow-500/20 hover:bg-yellow-500/35 text-navy-900 text-[11px] font-bold px-3 py-1.5 rounded-lg transition-colors"><RadioTower size={12} /> Update</button>
               ) : null}
+              {b.status === 'approved' && <button type="button" onClick={() => setMenuFor(b)} className="inline-flex items-center gap-1 bg-blue-100 hover:bg-blue-200 text-navy-800 text-[11px] font-bold px-2.5 py-1.5 rounded-lg transition-colors"><Plus size={12} /> Menu ({b.menu?.length ?? 0})</button>}
               <button type="button" onClick={() => setDetail(b)} className="w-8 h-8 rounded-lg ring-1 ring-blue-200 text-navy-600 hover:bg-blue-50 flex items-center justify-center transition-colors" aria-label={`Kelola ${b.name}`} title="Detail & kelola"><MoreHorizontal size={15} /></button>
             </div>
           </div>
@@ -619,7 +636,7 @@ export default function BusinessDashboard() {
         </nav>
 
         <div className="relative mt-6">
-          <AddButton className="w-full justify-center" />
+          {list.length === 0 && <AddButton className="w-full justify-center" />}
         </div>
 
         <div className="relative mt-auto pt-4 border-t border-navy-600 space-y-1">
@@ -914,13 +931,13 @@ export default function BusinessDashboard() {
                         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari nama, jenis, alamat…" className="w-full bg-transparent text-xs outline-none" aria-label="Cari usaha" />
                         {q && <button type="button" onClick={() => setQ('')} aria-label="Hapus pencarian"><X size={13} className="text-navy-500" /></button>}
                       </label>
-                      <AddButton className="sm:hidden xl:hidden w-full justify-center" />
+                      {list.length === 0 && <AddButton className="sm:hidden xl:hidden w-full justify-center" />}
                     </div>
 
                     {shown.length === 0 ? (
                       <div className="mt-4 bg-white border border-blue-200 rounded-2xl">
                         {list.length === 0
-                          ? <Empty title="Belum ada usaha" text="Tambahkan usaha pertamamu — kamu bisa mengelola lebih dari satu usaha dalam satu akun." action={<AddButton />} />
+                          ? <Empty title="Belum ada usaha" text="Daftarkan satu usaha untuk akun ini, lalu tambahkan seluruh menu atau produk dari dashboard." action={<AddButton />} />
                           : <Empty icon={Search} title="Tidak ada usaha yang cocok" text="Ubah filter atau kata kunci pencarian." />}
                       </div>
                     ) : (
@@ -928,13 +945,7 @@ export default function BusinessDashboard() {
                         <AnimatePresence>
                           {shown.map((b, i) => bizCard(b, i))}
                         </AnimatePresence>
-                        <motion.div layout initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-                          <Link to="/daftar-usaha" className="group h-full min-h-[16rem] flex flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-blue-300 hover:border-yellow-500 hover:bg-yellow-500/5 text-navy-500 hover:text-navy-800 transition-colors">
-                            <span className="w-12 h-12 rounded-2xl bg-blue-100 group-hover:bg-yellow-500 group-hover:text-navy-900 flex items-center justify-center transition-colors"><Plus size={22} /></span>
-                            <span className="text-sm font-bold">Tambah usaha baru</span>
-                            <span className="text-[11px]">Kelola beberapa usaha dalam satu akun</span>
-                          </Link>
-                        </motion.div>
+
                       </motion.div>
                     )}
                   </div>
@@ -1007,6 +1018,9 @@ export default function BusinessDashboard() {
       </AnimatePresence>
       <AnimatePresence>
         {toDelete && <ConfirmDelete key="del" b={toDelete} busy={deleting} onCancel={() => setToDelete(null)} onConfirm={confirmDelete} />}
+      </AnimatePresence>
+      <AnimatePresence>
+        {menuFor && <MenuManagerModal key={menuFor.key} business={menuFor} onClose={() => setMenuFor(null)} onSave={saveBusinessMenu} />}
       </AnimatePresence>
       <AnimatePresence>
         {promoFor && (
