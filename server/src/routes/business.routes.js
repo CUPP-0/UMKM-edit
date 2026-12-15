@@ -14,6 +14,7 @@ import { transaction } from '../services/adminActivity.js';
 const router = Router();
 router.param('id', validateId);
 const publicLimiter = rateLimit({ windowMs: 60_000, limit: 120, standardHeaders: true, legacyHeaders: false });
+const reviewLimiter = rateLimit({ windowMs: 60 * 60_000, limit: 5, standardHeaders: true, legacyHeaders: false, message: { message: 'Terlalu banyak mengirim ulasan. Coba lagi nanti.' } });
 
 const locationOf = ({ lat, lng }) => {
   const toNumber = value => typeof value === 'string' && value.trim() ? Number(value) : NaN;
@@ -220,8 +221,8 @@ const REPORT_REASONS = ['not_found', 'closed', 'wrong_location', 'wrong_info', '
 // ulasan publik untuk satu usaha (PRD F3, F7)
 router.get('/:id/reviews', async (req, res) => {
   const { rows } = await query(
-    `SELECT r.id, r.user_id, r.rating, r.comment, r.created_at, u.name AS user_name
-     FROM reviews r JOIN users u ON u.id = r.user_id JOIN businesses b ON b.id = r.business_id
+    `SELECT r.id, r.user_id, r.rating, r.comment, r.created_at, COALESCE(u.name, r.author_name) AS user_name
+     FROM reviews r LEFT JOIN users u ON u.id = r.user_id JOIN businesses b ON b.id = r.business_id
      WHERE r.business_id = $1 AND b.status = 'approved' AND NOT b.suspended AND NOT b.auto_hidden
        AND r.moderation_status = 'published' ORDER BY r.created_at DESC LIMIT 50`,
     [req.params.id]
@@ -229,22 +230,24 @@ router.get('/:id/reviews', async (req, res) => {
   res.json(rows);
 });
 
-// satu ulasan per user per usaha — kirim ulang = perbarui ulasan
-router.post('/:id/reviews', requireAuth, async (req, res) => {
+// ulasan publik — pengunjung cukup mengisi nama dan email, tanpa akun/login
+router.post('/:id/reviews', reviewLimiter, async (req, res) => {
+  const name = typeof req.body?.name === 'string' ? req.body.name.trim().slice(0, 100) : '';
+  const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase().slice(0, 254) : '';
   const rating = Number(req.body?.rating);
-  const comment = typeof req.body?.comment === 'string' ? req.body.comment.trim().slice(0, 500) : null;
+  const comment = typeof req.body?.comment === 'string' ? req.body.comment.trim().slice(0, 500) : '';
+  if (name.length < 2) return res.status(400).json({ message: 'Nama minimal 2 karakter' });
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ message: 'Alamat email tidak valid' });
   if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
     return res.status(400).json({ message: 'Rating harus 1–5' });
   }
+  if (!comment) return res.status(400).json({ message: 'Tulis komentar ulasan terlebih dahulu' });
   const moderationStatus = (await getSettings()).reviewMod ? 'pending' : 'published';
   const { rows } = await query(
-    `INSERT INTO reviews (business_id, user_id, rating, comment, moderation_status)
-     SELECT id, $2, $3, $4, $5 FROM businesses WHERE id = $1 AND status = 'approved' AND NOT suspended AND NOT auto_hidden
-     ON CONFLICT (business_id, user_id) DO UPDATE SET rating = EXCLUDED.rating, comment = EXCLUDED.comment,
-       moderation_status = EXCLUDED.moderation_status, moderated_at = NULL, moderated_by = NULL, moderation_note = NULL,
-       created_at = GREATEST(clock_timestamp(), reviews.created_at + INTERVAL '1 microsecond')
-     RETURNING *`,
-    [req.params.id, req.user.id, rating, comment, moderationStatus]
+    `INSERT INTO reviews (business_id, user_id, author_name, author_email, rating, comment, moderation_status)
+     SELECT id, NULL, $2, $3, $4, $5, $6 FROM businesses WHERE id = $1 AND status = 'approved' AND NOT suspended AND NOT auto_hidden
+     RETURNING id, business_id, user_id, author_name AS user_name, rating, comment, created_at, moderation_status`,
+    [req.params.id, name, email, rating, comment, moderationStatus]
   );
   if (!rows[0]) return res.status(404).json({ message: 'Usaha tidak ditemukan' });
   res.status(201).json(rows[0]);
