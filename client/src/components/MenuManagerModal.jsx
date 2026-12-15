@@ -1,8 +1,7 @@
 import { useRef, useState } from 'react';
-import { ImagePlus, Camera } from 'lucide-react';
-import { compressImage } from '../lib/businessForm.js';
 import { motion } from 'motion/react';
-import { Plus, Trash2, X, Loader2, Store } from 'lucide-react';
+import { ImagePlus, Camera, Plus, Trash2, X, Loader2, Store } from 'lucide-react';
+import { compressImage } from '../lib/businessForm.js';
 
 export default function MenuManagerModal({ business, onClose, onSave }) {
   const [items, setItems] = useState(() => (business.menu ?? []).map((item) => ({
@@ -14,7 +13,7 @@ export default function MenuManagerModal({ business, onClose, onSave }) {
   const pickPhoto = async (index, file) => {
     if (!file) return;
     try {
-      const image = await compressImage(file, 900, 0.68);
+      const image = await compressImage(file, 720, 0.62);
       if (image.length > 1_900_000) throw new Error('Foto masih terlalu besar. Pilih gambar lain.');
       update(index, 'image', image);
       setPhotoError('');
@@ -31,6 +30,11 @@ export default function MenuManagerModal({ business, onClose, onSave }) {
       image: item.image || null,
     }));
     if (menu.some((item) => !item.name || (item.price != null && (!Number.isFinite(item.price) || item.price < 0)))) return;
+    if (menu.reduce((total, item) => total + (item.image?.length ?? 0), 0) > 9_000_000) {
+      setPhotoError('Total ukuran seluruh foto menu terlalu besar. Kurangi jumlah foto atau pilih gambar yang lebih kecil.');
+      return;
+    }
+    setPhotoError('');
     setBusy(true);
     try { await onSave(menu); onClose(); } finally { setBusy(false); }
   };
