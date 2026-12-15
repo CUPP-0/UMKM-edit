@@ -866,8 +866,8 @@ export default function BusinessDashboard() {
                           </div>
                           <MapContainer center={[selected.latitude, selected.longitude]} zoom={15} zoomControl={false} className="h-full w-full">
                             <TileLayer
-                              url="https://tiles.stadiamaps.com/tiles/alidade_smooth/{z}/{x}/{y}{r}.png"
-                              attribution='&copy; <a href="https://stadiamaps.com/">Stadia Maps</a> &copy; <a href="https://openmaptiles.org/">OpenMapTiles</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+                              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
                             />
                             <FlyTo center={locationDraft ?? [selected.latitude, selected.longitude]} />
                             <Circle center={locationDraft ?? [selected.latitude, selected.longitude]} radius={2000} pathOptions={{ color: '#24406B', weight: 2, dashArray: '8 8', fillColor: '#B8D8EA', fillOpacity: 0.2 }} />
