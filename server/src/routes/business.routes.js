@@ -68,6 +68,8 @@ router.get('/search', publicLimiter, async (req, res) => {
 // daftarkan usaha baru — status awal pending (PRD F10)
 router.post('/', requireAuth, requireVerifiedEmail, async (req, res) => {
   if (req.user.role === 'admin') return res.status(403).json({ message: 'Akun admin tidak dapat mendaftarkan usaha. Gunakan akun pelaku usaha.' });
+  const [existingBusiness] = await db.select({ id: businesses.id }).from(businesses).where(eq(businesses.owner_id, req.user.id)).limit(1);
+  if (existingBusiness) return res.status(409).json({ message: 'Akun ini sudah memiliki usaha. Kelola menu dari Dashboard Usaha.' });
   const settings = await getSettings();
   const { errors, values } = parseBusiness(req.body, { strict: settings.strict });
   if (errors.length) return res.status(400).json({ message: errors[0], errors });
@@ -89,6 +91,30 @@ router.post('/', requireAuth, requireVerifiedEmail, async (req, res) => {
     return created;
   });
   res.status(201).json(business);
+});
+
+// perbarui daftar menu tanpa mengubah status verifikasi usaha
+router.patch('/:id/menu', requireAuth, async (req, res) => {
+  const menu = req.body?.menu;
+  if (!Array.isArray(menu) || menu.length > 50) return res.status(400).json({ message: 'Daftar menu tidak valid (maksimal 50 item)' });
+  const clean = [];
+  for (const item of menu) {
+    const name = typeof item?.name === 'string' ? item.name.trim().slice(0, 60) : '';
+    const desc = typeof item?.desc === 'string' ? item.desc.trim().slice(0, 80) : '';
+    const price = item?.price == null || item.price === '' ? null : Number(item.price);
+    if (!name || (price != null && (!Number.isFinite(price) || price < 0 || price > 1000000000))) {
+      return res.status(400).json({ message: 'Nama atau harga menu tidak valid' });
+    }
+    clean.push({ name, price, ...(desc ? { desc } : {}) });
+  }
+  const { rows: [business] } = await query(
+    `UPDATE businesses SET menu = $1::jsonb, updated_at = NOW()
+     WHERE id = $2 AND owner_id = $3 AND status = 'approved' AND NOT suspended AND NOT auto_hidden
+     RETURNING id, menu, updated_at`,
+    [JSON.stringify(clean), req.params.id, req.user.id]
+  );
+  if (!business) return res.status(404).json({ message: 'Usaha aktif tidak ditemukan' });
+  res.json(business);
 });
 
 // perbaiki/perbarui data usaha — hanya pemilik; perubahan apa pun kembali ke antrean verifikasi
