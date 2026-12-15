@@ -58,8 +58,9 @@ router.get('/reviews', async (req, res) => {
   const { rows } = await query(
     `SELECT r.id, r.business_id, r.rating, r.comment,
        to_char(r.created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS created_at, r.moderation_status,
-       r.moderation_note, r.moderated_at, b.name AS business_name, u.name AS user_name
-     FROM reviews r JOIN businesses b ON b.id = r.business_id JOIN users u ON u.id = r.user_id
+       r.moderation_note, r.moderated_at, b.name AS business_name, COALESCE(u.name, r.author_name) AS user_name,
+       CASE WHEN r.user_id IS NULL THEN r.author_email ELSE NULL END AS author_email
+     FROM reviews r JOIN businesses b ON b.id = r.business_id LEFT JOIN users u ON u.id = r.user_id
      WHERE $1 = 'all' OR r.moderation_status = $1
      ORDER BY r.created_at DESC, r.id DESC LIMIT 100`, [status]
   );
