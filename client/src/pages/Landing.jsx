@@ -337,8 +337,8 @@ export default function Landing() {
               </>
             )}
             {user && user.role !== 'admin' && user.email_verified && (
-              <MotionLink to="/daftar-usaha" whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.95 }} aria-label="Daftarkan Usaha" className="flex items-center gap-1.5 bg-yellow-500 hover:bg-yellow-400 text-navy-800 text-sm font-heading font-bold px-3 sm:px-5 py-2.5 rounded-full transition-colors">
-                <Store size={15} /> <span className="hidden sm:inline">Daftarkan Usaha</span>
+              <MotionLink to={hasBusiness ? "/dashboard" : "/daftar-usaha"} whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.95 }} aria-label={hasBusiness ? "Dashboard Usaha" : "Daftarkan Usaha"} className="flex items-center gap-1.5 bg-yellow-500 hover:bg-yellow-400 text-navy-800 text-sm font-heading font-bold px-3 sm:px-5 py-2.5 rounded-full transition-colors">
+                {hasBusiness ? <LayoutGrid size={15} /> : <Store size={15} />} <span className="hidden sm:inline">{hasBusiness ? "Dashboard Usaha" : "Daftarkan Usaha"}</span>
               </MotionLink>
             )}
             {user && user.role === 'admin' && (
@@ -383,7 +383,7 @@ export default function Landing() {
                                 <LayoutGrid size={15} className="text-navy-500" /> Dashboard Usaha
                               </Link>
                             )}
-                            {user.email_verified && (
+                            {user.email_verified && !hasBusiness && (
                               <Link to="/daftar-usaha" className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-blue-50 transition-colors">
                                 <Store size={15} className="text-navy-500" /> Daftarkan Usaha
                               </Link>
@@ -784,12 +784,12 @@ export default function Landing() {
               </p>
             </div>
             <MotionLink
-              to={!user ? '/register' : user.role === 'admin' ? '/admin' : '/daftar-usaha'}
+              to={!user ? '/register' : user.role === 'admin' ? '/admin' : hasBusiness ? '/dashboard' : '/daftar-usaha'}
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.96 }}
               className="shrink-0 flex items-center gap-2 bg-yellow-500 hover:bg-yellow-400 text-navy-800 font-heading font-bold px-7 py-4 rounded-full shadow-lg shadow-yellow-500/25 transition-colors"
             >
-              {!user ? <><Store size={18} /> Buat Akun Dulu</> : user.role === 'admin' ? <><LayoutGrid size={18} /> Dashboard</> : <><Store size={18} /> Daftarkan Usaha</>}
+              {!user ? <><Store size={18} /> Buat Akun Dulu</> : user.role === 'admin' ? <><LayoutGrid size={18} /> Dashboard</> : hasBusiness ? <><LayoutGrid size={18} /> Dashboard Usaha</> : <><Store size={18} /> Daftarkan Usaha</>}
             </MotionLink>
           </div>
         </motion.div>
