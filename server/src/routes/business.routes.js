@@ -110,8 +110,14 @@ router.patch('/:id/ops', requireAuth, async (req, res) => {
   const data = req.body ?? {};
   const hasPromo = Object.hasOwn(data, 'promo');
   const hasOpen = Object.hasOwn(data, 'is_open');
-  if ((!hasPromo && !hasOpen) || (hasPromo && data.promo !== null && typeof data.promo !== 'string')
-      || (hasOpen && data.is_open !== null && typeof data.is_open !== 'boolean')) {
+  const hasLocation = ['latitude', 'longitude', 'address'].some((key) => Object.hasOwn(data, key));
+  const latitude = Number(data.latitude);
+  const longitude = Number(data.longitude);
+  const address = typeof data.address === 'string' ? data.address.trim().slice(0, 500) : '';
+  if ((!hasPromo && !hasOpen && !hasLocation)
+      || (hasPromo && data.promo !== null && typeof data.promo !== 'string')
+      || (hasOpen && data.is_open !== null && typeof data.is_open !== 'boolean')
+      || (hasLocation && (!Number.isFinite(latitude) || Math.abs(latitude) > 90 || !Number.isFinite(longitude) || Math.abs(longitude) > 180 || !address))) {
     return res.status(400).json({ message: 'Data operasional tidak valid' });
   }
   const promo = hasPromo && data.promo ? data.promo.trim().slice(0, 80) || null : null;
@@ -123,10 +129,14 @@ router.patch('/:id/ops', requireAuth, async (req, res) => {
   const { rows: [business] } = await query(
     `UPDATE businesses SET promo = CASE WHEN $1 THEN $2 ELSE promo END,
        is_open = CASE WHEN $3 THEN $4 ELSE is_open END,
-       promo_until = CASE WHEN $1 THEN $5 ELSE promo_until END, updated_at = NOW()
-     WHERE id = $6 AND owner_id = $7 AND status = 'approved' AND NOT suspended AND NOT auto_hidden
-     RETURNING id, promo, promo_until, is_open, updated_at`,
-    [hasPromo, promo, hasOpen, data.is_open ?? null, until, req.params.id, req.user.id]
+       promo_until = CASE WHEN $1 THEN $5 ELSE promo_until END,
+       latitude = CASE WHEN $6 THEN $7 ELSE latitude END,
+       longitude = CASE WHEN $6 THEN $8 ELSE longitude END,
+       address = CASE WHEN $6 THEN $9 ELSE address END,
+       updated_at = NOW()
+     WHERE id = $10 AND owner_id = $11 AND status = 'approved' AND NOT suspended AND NOT auto_hidden
+     RETURNING id, promo, promo_until, is_open, latitude, longitude, address, updated_at`,
+    [hasPromo, promo, hasOpen, data.is_open ?? null, until, hasLocation, latitude, longitude, address, req.params.id, req.user.id]
   );
   if (!business) return res.status(404).json({ message: 'Usaha aktif tidak ditemukan' });
   res.json(business);
