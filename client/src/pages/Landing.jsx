@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { motion, useScroll, useTransform, AnimatePresence, useMotionValueEvent } from 'motion/react';
 import {
   MapPin, Search, Store, ArrowRight, Star, BadgeCheck, Clock,
-  Phone, ChevronRight, Mail, Wallet, Send, MousePointer2,
+  Phone, ChevronRight, Wallet, MousePointer2,
   ChefHat, CupSoda, Wheat, Hammer, Scissors, WashingMachine, Cookie, Shirt,
   Leaf, Flame, Citrus, X, LayoutGrid, LogOut, Sparkles, Menu,
 } from 'lucide-react';
@@ -793,27 +793,6 @@ export default function Landing() {
             </MotionLink>
           </div>
         </motion.div>
-        </div>
-      </section>
-
-      {/* ═══ Newsletter band ═══ */}
-      <section className="bg-blue-50 border-t border-blue-200">
-        <div data-reveal className="max-w-6xl mx-auto px-5 py-12 flex flex-col sm:flex-row items-center justify-between gap-6">
-          <div className="text-center sm:text-left">
-            <h2 data-split className="font-heading font-extrabold text-xl">Dapatkan info promo di sekitarmu</h2>
-            <p className="text-navy-500 text-sm mt-1">Seminggu sekali, langsung ke email. Tanpa spam.</p>
-          </div>
-          <form onSubmit={(e) => e.preventDefault()} className="flex w-full sm:w-auto items-center gap-2 bg-white border border-blue-300 rounded-full p-1.5 pl-4 focus-within:border-navy-600 transition-colors">
-            <Mail size={17} className="text-navy-500 shrink-0" />
-            <input
-              type="email"
-              placeholder="Alamat email kamu"
-              className="w-full sm:w-56 outline-none text-sm text-navy-800 placeholder:text-navy-500/50 bg-transparent"
-            />
-            <button type="submit" className="shrink-0 flex items-center gap-1.5 bg-navy-800 hover:bg-navy-700 text-blue-50 text-sm font-heading font-bold px-5 py-2.5 rounded-full transition-colors">
-              <Send size={14} /> Langganan
-            </button>
-          </form>
         </div>
       </section>
 
