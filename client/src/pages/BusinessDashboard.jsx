@@ -961,10 +961,10 @@ export default function BusinessDashboard() {
                         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari nama menu atau produk..." className="w-full min-w-0 bg-transparent text-xs outline-none" aria-label="Cari menu atau produk" />
                         {q && <button type="button" onClick={() => setQ('')} aria-label="Hapus pencarian"><X size={13} className="text-navy-500" /></button>}
                       </label>
-                      {list[0]?.editId != null && (
-                        <Link to={`/daftar-usaha?edit=${list[0].editId}`} className="inline-flex items-center justify-center gap-1.5 bg-yellow-500 hover:bg-yellow-400 text-navy-900 text-xs font-bold px-4 py-2.5 rounded-xl transition-colors shrink-0">
+                      {list.length > 0 && (
+                        <button type="button" onClick={() => setMenuFor(selected ?? list[0])} className="inline-flex items-center justify-center gap-1.5 bg-yellow-500 hover:bg-yellow-400 text-navy-900 text-xs font-bold px-4 py-2.5 rounded-xl transition-colors shrink-0">
                           <Plus size={14} /> Tambah Menu
-                        </Link>
+                        </button>
                       )}
                     </div>
 
@@ -997,11 +997,6 @@ export default function BusinessDashboard() {
                           ))}
                         </AnimatePresence>
                       </motion.div>
-                    )}
-                    {list.length > 0 && visibleMenus.length > 0 && (
-                      <div className="mt-4 flex justify-end">
-                        <button type="button" onClick={() => setMenuFor(selected ?? list[0])} className="inline-flex items-center gap-2 bg-yellow-500 hover:bg-yellow-400 text-navy-900 text-xs font-bold px-4 py-2.5 rounded-xl"><Plus size={14} /> Tambah Menu</button>
-                      </div>
                     )}
                   </div>
                 )}
