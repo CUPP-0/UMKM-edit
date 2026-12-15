@@ -37,19 +37,17 @@ router.get('/activity', async (req, res) => {
 router.get('/businesses', async (_req, res) => {
   const settings = await getSettings();
   const { rows } = await query(
-    `SELECT b.id, b.name, b.category, b.subcategory, b.description, b.address, b.latitude, b.longitude,
-            b.phone, b.website, b.instagram, b.open_hours, b.price_range, b.services, b.payments, b.amenities, b.established_year, b.created_at, b.suspended, b.auto_hidden,
-            u.name AS owner,
+    `SELECT b.*, u.name AS owner,
             (SELECT AVG(r.rating) FROM reviews r WHERE r.business_id = b.id AND r.moderation_status = 'published') AS rating,
             (SELECT COALESCE(SUM(m.views), 0)::int FROM business_metrics m WHERE m.business_id = b.id) AS views,
             CASE WHEN b.status = 'approved' AND EXISTS (
               SELECT 1 FROM reports r WHERE r.business_id = b.id AND r.status = 'open'
-            ) THEN 'reported' ELSE b.status END AS status
+            ) THEN 'reported' ELSE b.status::text END AS display_status
      FROM businesses b JOIN users u ON b.owner_id = u.id
      ORDER BY CASE WHEN $1 AND EXISTS (SELECT 1 FROM reports r WHERE r.business_id = b.id AND r.status = 'open') THEN 0 ELSE 1 END,
        b.created_at, b.id`, [settings.reportFirst]
   );
-  res.json(rows);
+  res.json(rows.map(({ display_status, ...business }) => ({ ...business, status: display_status })));
 });
 
 router.get('/reviews', async (req, res) => {
