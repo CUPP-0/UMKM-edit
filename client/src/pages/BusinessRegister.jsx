@@ -404,7 +404,7 @@ export default function BusinessRegister() {
 
         <div className="mt-5">
           <h1 className="font-heading font-extrabold text-2xl sm:text-3xl">
-            {editing ? 'Perbaiki pengajuan' : <>Daftarkan <span className="italic text-yellow-600 underline decoration-yellow-500 decoration-4 underline-offset-4">usahamu</span></>}
+            {editId ? 'Edit Usaha' : <>Daftarkan <span className="italic text-yellow-600 underline decoration-yellow-500 decoration-4 underline-offset-4">usahamu</span></>}
           </h1>
           <p className="text-sm text-navy-500 mt-2">Isi seperti profil usaha di Google Maps. Semua data ditinjau admin ≤ 24 jam, lalu tampil persis sama di halaman detail usaha.</p>
         </div>
