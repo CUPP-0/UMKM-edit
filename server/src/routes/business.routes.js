@@ -98,6 +98,7 @@ router.patch('/:id/menu', requireAuth, async (req, res) => {
   const menu = req.body?.menu;
   if (!Array.isArray(menu) || menu.length > 50) return res.status(400).json({ message: 'Daftar menu tidak valid (maksimal 50 item)' });
   const clean = [];
+  let totalImageChars = 0;
   for (const item of menu) {
     const name = typeof item?.name === 'string' ? item.name.trim().slice(0, 60) : '';
     const desc = typeof item?.desc === 'string' ? item.desc.trim().slice(0, 80) : '';
@@ -109,6 +110,8 @@ router.patch('/:id/menu', requireAuth, async (req, res) => {
     if (image != null && (typeof image !== 'string' || !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(image) || image.length > 2000000)) {
       return res.status(400).json({ message: 'Foto menu harus JPG/PNG/WEBP dan maksimal ±1,5 MB setelah kompresi' });
     }
+    totalImageChars += image?.length ?? 0;
+    if (totalImageChars > 9000000) return res.status(413).json({ message: 'Total ukuran seluruh foto menu terlalu besar. Kurangi jumlah foto.' });
     clean.push({ name, price, ...(desc ? { desc } : {}), ...(image ? { image } : {}) });
   }
   const { rows: [business] } = await query(
