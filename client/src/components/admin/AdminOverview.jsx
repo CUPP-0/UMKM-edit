@@ -460,9 +460,9 @@ export default function AdminOverview({ refreshKey, queue, onOpenQueue, sla = 24
 
         <Plate className="lg:col-span-3" delay={0.78}>
           <Signpost code="D3" title="Log Sistem" sub="Kejadian terbaru" />
-          <ol className="relative mt-4 ml-2 border-l-2 border-dashed border-navy-800/15 space-y-3.5">
+          <ol className="relative mt-3 ml-2 border-l-2 border-dashed border-navy-800/15 space-y-2.5">
             <AnimatePresence initial={false}>
-              {d.recent.map((a, i) => {
+              {d.recent.slice(0, 4).map((a, i) => {
                 const m = {
                   submission: { icon: ClipboardText, color: '#0F1E3D', text: a.title, sub: `pengajuan · ${LABELS[a.meta] ?? a.meta}` },
                   review: { icon: ChatCircleDots, color: '#1B355F', text: a.title, sub: `ulasan ${a.meta}★` },
@@ -482,7 +482,7 @@ export default function AdminOverview({ refreshKey, queue, onOpenQueue, sla = 24
             </AnimatePresence>
           </ol>
           {!d.recent.length && <Empty text="Belum ada kejadian." />}
-          <p className="flex items-center gap-1 text-[10px] text-navy-500 mt-4"><SealCheck size={12} weight="duotone" className="text-navy-700" /> Semua angka dihitung dari data sistem</p>
+          <p className="flex items-center gap-1 text-[10px] text-navy-500 mt-3"><SealCheck size={12} weight="duotone" className="text-navy-700" /> Semua angka dihitung dari data sistem</p>
         </Plate>
       </div>
 
