@@ -508,8 +508,15 @@ export default function BusinessDashboard() {
   const shown = list.filter((b) => {
     const okF = filter === 'semua' || b.status === filter || (filter === 'rejected' && b.status === 'reported');
     const s = q.trim().toLowerCase();
-    return okF && (!s || b.name.toLowerCase().includes(s) || (b.subcategory ?? '').toLowerCase().includes(s) || (b.address ?? '').toLowerCase().includes(s));
+    const menuMatch = (b.menu ?? []).some((item) => [item.name, item.desc].some((value) => String(value ?? '').toLowerCase().includes(s)));
+    return okF && (!s || menuMatch || b.name.toLowerCase().includes(s) || (b.subcategory ?? '').toLowerCase().includes(s) || (b.address ?? '').toLowerCase().includes(s));
   });
+  const visibleMenus = shown.flatMap((b) => (b.menu ?? []).map((item, index) => ({ ...item, business: b, key: `${b.key}-menu-${index}` })))
+    .filter((item) => {
+      const term = q.trim().toLowerCase();
+      return !term || [item.name, item.desc].some((value) => String(value ?? '').toLowerCase().includes(term))
+        || item.business.name.toLowerCase().includes(term);
+    });
 
   const avgRating = (() => {
     const rs = reviews.map((r) => Number(r.rating)).filter(Boolean);
@@ -894,6 +901,11 @@ export default function BusinessDashboard() {
                                   <button type="button" onClick={() => setPromoFor(selected)} className="shrink-0 flex items-center gap-1.5 bg-yellow-500 hover:bg-yellow-400 text-navy-800 text-sm font-heading font-bold px-4 py-2.5 rounded-xl transition-colors">
                                     <Megaphone size={16} /> {selected.promo ? 'Ubah Promo' : 'Pasang Promo'}
                                   </button>
+                                  {selected.editId != null && (
+                                    <Link to={`/daftar-usaha?edit=${selected.editId}`} className="shrink-0 inline-flex items-center gap-1.5 bg-blue-100 hover:bg-blue-200 text-navy-800 text-sm font-heading font-bold px-4 py-2.5 rounded-xl transition-colors">
+                                      <PencilLine size={15} /> Edit Usaha
+                                    </Link>
+                                  )}
                                 </div>
                               </div>
                               <div className="grid grid-cols-3 gap-2 sm:gap-3 mt-4">
@@ -944,39 +956,50 @@ export default function BusinessDashboard() {
                 {view === 'usaha' && (
                   <div className="mt-6 pb-8">
                     <div className="flex flex-wrap items-center gap-2">
-                      <div className="flex bg-white ring-1 ring-blue-200 rounded-xl p-1 overflow-x-auto no-scrollbar" role="tablist" aria-label="Filter status">
-                        {[['semua', 'Semua'], ['approved', 'Tayang'], ['pending', 'Menunggu'], ['rejected', 'Perlu perbaikan']].map(([k, l]) => (
-                          <button key={k} type="button" role="tab" aria-selected={filter === k} onClick={() => setFilter(k)} className={`relative shrink-0 px-3 py-1.5 text-xs font-bold rounded-lg ${filter === k ? 'text-navy-900' : 'text-navy-500 hover:text-navy-800'}`}>
-                            {filter === k && <motion.span layoutId="biz-filter" className="absolute inset-0 bg-yellow-500 rounded-lg" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
-                            <span className="relative">{l} <span className="font-data">({counts[k]})</span></span>
-                          </button>
-                        ))}
-                      </div>
-                      <label className="flex items-center gap-2 bg-white ring-1 ring-blue-200 focus-within:ring-navy-600 rounded-xl px-3 py-2 flex-1 min-w-[12rem] sm:max-w-xs transition-shadow">
+                      <label className="flex items-center gap-2 bg-white ring-1 ring-blue-200 focus-within:ring-navy-600 rounded-xl px-3 py-2 w-full sm:max-w-sm transition-shadow">
                         <Search size={14} className="text-navy-500" />
-                        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari nama, jenis, alamat…" className="w-full bg-transparent text-xs outline-none" aria-label="Cari usaha" />
+                        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari nama menu atau produk..." className="w-full bg-transparent text-xs outline-none" aria-label="Cari menu atau produk" />
                         {q && <button type="button" onClick={() => setQ('')} aria-label="Hapus pencarian"><X size={13} className="text-navy-500" /></button>}
                       </label>
-                      {list.length === 0 && <AddButton className="sm:hidden xl:hidden w-full justify-center" />}
                     </div>
 
-                    {shown.length === 0 ? (
+                    {list.length === 0 ? (
                       <div className="mt-4 bg-white border border-blue-200 rounded-2xl">
-                        {list.length === 0
-                          ? <Empty title="Belum ada usaha" text="Daftarkan satu usaha untuk akun ini, lalu tambahkan seluruh menu atau produk dari dashboard." action={<AddButton />} />
-                          : <Empty icon={Search} title="Tidak ada usaha yang cocok" text="Ubah filter atau kata kunci pencarian." />}
+                        <Empty title="Belum ada usaha" text="Daftarkan usaha terlebih dahulu untuk mulai menambahkan menu." action={<AddButton />} />
+                      </div>
+                    ) : visibleMenus.length === 0 ? (
+                      <div className="mt-4 bg-white border border-blue-200 rounded-2xl">
+                        <Empty icon={Search} title={q ? "Menu tidak ditemukan" : "Belum ada menu"} text={q ? "Coba kata kunci lain." : "Tambahkan menu atau produk agar langsung tampil di halaman ini."} action={!q && selected ? <button type="button" onClick={() => setMenuFor(selected)} className="inline-flex items-center gap-2 bg-yellow-500 hover:bg-yellow-400 text-navy-900 text-xs font-bold px-4 py-2.5 rounded-xl"><Plus size={14} /> Tambah Menu</button> : null} />
                       </div>
                     ) : (
                       <motion.div layout className="mt-4 grid sm:grid-cols-2 xl:grid-cols-3 gap-4">
                         <AnimatePresence>
-                          {shown.map((b, i) => bizCard(b, i))}
+                          {visibleMenus.map((item) => (
+                            <motion.article key={item.key} layout initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.97 }} className="bg-white border border-blue-200 rounded-2xl overflow-hidden hover:shadow-lg hover:shadow-navy-800/10 transition-shadow">
+                              {item.image ? <img src={item.image} alt={item.name} loading="lazy" className="w-full aspect-[16/10] object-cover" /> : <div className="w-full aspect-[16/10] bg-blue-50 text-navy-300 flex items-center justify-center"><Store size={34} /></div>}
+                              <div className="p-4">
+                                <div className="flex items-start justify-between gap-3">
+                                  <h3 className="font-heading font-bold text-sm text-navy-800">{item.name}</h3>
+                                  <span className="text-xs font-data font-bold text-navy-800 shrink-0">{item.price != null ? `Rp${Number(item.price).toLocaleString('id-ID')}` : '—'}</span>
+                                </div>
+                                {item.desc && <p className="text-[11px] text-navy-500 mt-1.5 line-clamp-2">{item.desc}</p>}
+                                <div className="flex items-center justify-between gap-2 mt-4 pt-3 border-t border-blue-100">
+                                  <span className="text-[10px] text-navy-500 truncate">{item.business.name}</span>
+                                  <button type="button" onClick={() => setMenuFor(item.business)} className="inline-flex items-center gap-1.5 bg-blue-100 hover:bg-blue-200 text-navy-800 text-[11px] font-bold px-3 py-2 rounded-lg shrink-0"><PencilLine size={12} /> Edit Menu</button>
+                                </div>
+                              </div>
+                            </motion.article>
+                          ))}
                         </AnimatePresence>
-
                       </motion.div>
+                    )}
+                    {list.length > 0 && visibleMenus.length > 0 && (
+                      <div className="mt-4 flex justify-end">
+                        <button type="button" onClick={() => setMenuFor(selected ?? list[0])} className="inline-flex items-center gap-2 bg-yellow-500 hover:bg-yellow-400 text-navy-900 text-xs font-bold px-4 py-2.5 rounded-xl"><Plus size={14} /> Tambah Menu</button>
+                      </div>
                     )}
                   </div>
                 )}
-
                 {/* ═══ ULASAN ═══ */}
                 {view === 'ulasan' && (
                   <div className="mt-6 pb-8 grid lg:grid-cols-12 gap-4 items-start">
