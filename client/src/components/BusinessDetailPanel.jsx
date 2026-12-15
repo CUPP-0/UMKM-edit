@@ -128,7 +128,7 @@ export default function BusinessDetailPanel({
   const [estimates, setEstimates] = useState({});
   const [reviews, setReviews] = useState([]);
   const [loadingReviews, setLoadingReviews] = useState(true);
-  const [form, setForm] = useState({ rating: 0, comment: '' });
+  const [form, setForm] = useState({ name: '', email: '', rating: 0, comment: '' });
   const [reviewState, setReviewState] = useState({ sending: false, error: '', done: false });
   const [report, setReport] = useState({ reason: '', detail: '' });
   const [reportState, setReportState] = useState({ sending: false, error: '', done: false });
@@ -143,7 +143,7 @@ export default function BusinessDetailPanel({
     setHoursOpen(false);
     setStepsOpen(true);
     setEstimates({});
-    setForm({ rating: 0, comment: '' });
+    setForm({ name: '', email: '', rating: 0, comment: '' });
     setReviewState({ sending: false, error: '', done: false });
     setReport({ reason: '', detail: '' });
     setReportState({ sending: false, error: '', done: false });
@@ -265,8 +265,8 @@ export default function BusinessDetailPanel({
     if (!form.rating) return setReviewState({ sending: false, error: 'Pilih jumlah bintang dulu.', done: false });
     setReviewState({ sending: true, error: '', done: false });
     try {
-      const savedReview = await submitReview(biz, user, form);
-      setReviews((list) => [savedReview, ...list.filter((r) => r.user_id !== user.id)]);
+      const savedReview = await submitReview(biz, form);
+      setReviews((list) => [savedReview, ...list]);
       setReviewState({ sending: false, error: '', done: true });
       setForm({ rating: 0, comment: '' });
     } catch (err) {
@@ -576,12 +576,19 @@ export default function BusinessDetailPanel({
                     </div>
                   </div>
 
-                  {!user && <LoginGate text="Masuk untuk menulis ulasan tentang usaha ini." />}
-                  {user?.role === 'admin' && <p className="text-xs text-navy-500">Admin memoderasi ulasan dari panel admin.</p>}
-                  {canFeedback && (
-                    <form onSubmit={sendReview} className="border border-blue-200 rounded-2xl p-4">
-                      <p className="text-sm font-semibold text-navy-800">{myReview ? 'Perbarui ulasanmu' : 'Beri rating & ulasan'}</p>
-                      <div className="mt-1"><Stars value={form.rating} size={24} onPick={(n) => setForm((f) => ({ ...f, rating: n }))} /></div>
+undefined
+                      <p className="text-xs text-navy-500 mt-1">Tidak perlu masuk. Cukup isi nama dan email.</p>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">
+                        <div>
+                          <label htmlFor="review-name" className="block text-xs font-semibold text-navy-700 mb-1">Nama</label>
+                          <input id="review-name" type="text" required maxLength={100} autoComplete="name" value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value.slice(0, 100) }))} placeholder="Nama kamu" className="w-full bg-blue-50 border border-transparent focus:border-navy-600 focus:bg-white rounded-xl px-3 py-2.5 text-sm outline-none transition-colors" />
+                        </div>
+                        <div>
+                          <label htmlFor="review-email" className="block text-xs font-semibold text-navy-700 mb-1">Email</label>
+                          <input id="review-email" type="email" required maxLength={254} autoComplete="email" value={form.email} onChange={(e) => setForm((f) => ({ ...f, email: e.target.value.slice(0, 254) }))} placeholder="email@contoh.com" className="w-full bg-blue-50 border border-transparent focus:border-navy-600 focus:bg-white rounded-xl px-3 py-2.5 text-sm outline-none transition-colors" />
+                        </div>
+                      </div>
+                      <div className="mt-3"><Stars value={form.rating} size={24} onPick={(n) => setForm((f) => ({ ...f, rating: n }))} /></div>
                       <label htmlFor="review-comment" className="sr-only">Komentar</label>
                       <textarea
                         id="review-comment"
