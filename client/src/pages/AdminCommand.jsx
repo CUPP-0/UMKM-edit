@@ -258,7 +258,6 @@ export default function AdminCommand() {
             {activeLabels(selected.services).length > 0 && <div className="mt-3"><p className="text-[11px] font-bold text-navy-700 mb-1">Layanan</p><div className="flex flex-wrap gap-1.5">{activeLabels(selected.services).map((item) => <span key={item} className="text-[10px] bg-blue-50 border border-blue-100 text-navy-600 px-2 py-1 rounded-full">{item}</span>)}</div></div>}
             {activeLabels(selected.payments).length > 0 && <div className="mt-3"><p className="text-[11px] font-bold text-navy-700 mb-1">Pembayaran</p><div className="flex flex-wrap gap-1.5">{activeLabels(selected.payments).map((item) => <span key={item} className="text-[10px] bg-blue-50 border border-blue-100 text-navy-600 px-2 py-1 rounded-full">{item}</span>)}</div></div>}
             {activeLabels(selected.amenities).length > 0 && <div className="mt-3"><p className="text-[11px] font-bold text-navy-700 mb-1">Fasilitas</p><div className="flex flex-wrap gap-1.5">{activeLabels(selected.amenities).map((item) => <span key={item} className="text-[10px] bg-blue-50 border border-blue-100 text-navy-600 px-2 py-1 rounded-full">{item}</span>)}</div></div>}
-            {selected.description && <div className="mt-3"><p className="text-[11px] font-bold text-navy-700 mb-1">Tentang usaha</p><p className="text-xs text-navy-600 leading-relaxed">{selected.description}</p></div>}
 
             {selected.status === 'pending' && (
             <div className="mt-4 pt-3 border-t border-blue-100 space-y-2">
