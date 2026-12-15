@@ -88,7 +88,9 @@ export const businesses = pgTable('businesses', {
 export const reviews = pgTable('reviews', {
   id: serial('id').primaryKey(),
   business_id: integer('business_id').notNull(),
-  user_id: integer('user_id').notNull(),
+  user_id: integer('user_id'),
+  author_name: varchar('author_name', { length: 100 }),
+  author_email: varchar('author_email', { length: 254 }),
   rating: integer('rating').notNull(),
   comment: text('comment'),
   created_at: time('created_at').defaultNow(),
