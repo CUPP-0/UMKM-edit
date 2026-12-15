@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { motion } from 'motion/react';
 import { Plus, Trash2, X, Loader2, Store } from 'lucide-react';
 
 export default function MenuManagerModal({ business, onClose, onSave }) {
