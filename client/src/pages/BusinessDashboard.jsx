@@ -13,7 +13,7 @@ import ProfileMenu from '../components/ProfileMenu.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { weeklyHours, openStatus } from '../lib/place.js';
 import { PAYMENT_OPTIONS, AMENITY_OPTIONS, labelOf } from '../lib/businessForm.js';
-import { geocodeArea } from '../lib/geocode.js';
+import { geocodeArea, reverseGeocode } from '../lib/geocode.js';
 import {
   fetchMyBusinesses, updateOps, removeBusiness, fetchOwnerReviews, activityOf, completeness, catMeta, reviewReasons,
 } from '../lib/myBusinesses.js';
@@ -825,9 +825,13 @@ export default function BusinessDashboard() {
                               position={locationDraft ?? [selected.latitude, selected.longitude]}
                               icon={pinIcon(selected)}
                               draggable
-                              eventHandlers={{ dragend: (event) => {
+                              eventHandlers={{ dragend: async (event) => {
                                 const point = event.target.getLatLng();
                                 setLocationDraft([point.lat, point.lng]);
+                                setLocationBusy(true);
+                                try { setLocationQuery(await reverseGeocode(point.lat, point.lng)); }
+                                catch { setLocationQuery(`${point.lat.toFixed(6)}, ${point.lng.toFixed(6)}`); }
+                                finally { setLocationBusy(false); }
                               } }}
                             />
                           </MapContainer>
