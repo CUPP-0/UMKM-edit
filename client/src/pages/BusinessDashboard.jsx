@@ -564,7 +564,33 @@ export default function BusinessDashboard() {
         <div className="p-4 flex-1 flex flex-col">
           <h3 className="font-heading font-bold text-[15px] leading-snug">{b.name}</h3>
           <p className="text-[11px] text-navy-500 mt-1 line-clamp-1 flex items-center gap-1"><MapPin size={11} className="shrink-0" />{b.address || 'Alamat belum diisi'}</p>
-          <div className="flex items-center gap-3 mt-2.5 text-[11px]">
+          <section className="mt-4 border-t border-blue-100 pt-3">
+            <div className="flex items-center justify-between gap-2 mb-2">
+              <h4 className="text-xs font-heading font-bold text-navy-800">Menu & Produk</h4>
+              <span className="text-[10px] text-navy-500">{b.menu?.length ?? 0} menu</span>
+            </div>
+            {b.menu?.length ? (
+              <ul className="space-y-2">
+                {b.menu.map((item, menuIndex) => (
+                  <li key={`${item.name}-${menuIndex}`} className="flex items-center gap-2.5 min-w-0">
+                    {item.image ? (
+                      <img src={item.image} alt={item.name} loading="lazy" className="w-12 h-12 rounded-lg object-cover shrink-0" />
+                    ) : (
+                      <span className="w-12 h-12 rounded-lg bg-blue-50 text-navy-400 flex items-center justify-center shrink-0"><Store size={17} /></span>
+                    )}
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-xs font-semibold text-navy-800 truncate">{item.name}</span>
+                      {item.desc && <span className="block text-[10px] text-navy-500 line-clamp-1">{item.desc}</span>}
+                    </span>
+                    <span className="text-[11px] font-data font-bold text-navy-800 shrink-0">{item.price != null ? `Rp${Number(item.price).toLocaleString('id-ID')}` : '—'}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-[11px] text-navy-500 py-2">Belum ada menu. Tambahkan menu agar konsumen dapat melihat produk dan harganya.</p>
+            )}
+          </section>
+          <div className="flex items-center gap-3 mt-3 text-[11px]">
             {b.rating ? <span className="flex items-center gap-1 font-bold"><Star size={12} className="text-yellow-500 fill-yellow-500" />{Number(b.rating).toFixed(1)} <span className="font-normal text-navy-500">({b.review_count})</span></span> : <span className="text-navy-500">Belum ada ulasan</span>}
             {b.open_reports > 0 && <span className="text-danger font-bold flex items-center gap-1"><AlertTriangle size={11} />{b.open_reports} laporan</span>}
           </div>
@@ -580,7 +606,7 @@ export default function BusinessDashboard() {
               ) : b.status === 'approved' ? (
                 <button type="button" onClick={() => openUpdate(b)} className="inline-flex items-center gap-1 bg-yellow-500/20 hover:bg-yellow-500/35 text-navy-900 text-[11px] font-bold px-3 py-1.5 rounded-lg transition-colors"><RadioTower size={12} /> Update</button>
               ) : null}
-              {b.status === 'approved' && <button type="button" onClick={() => setMenuFor(b)} className="inline-flex items-center gap-1 bg-blue-100 hover:bg-blue-200 text-navy-800 text-[11px] font-bold px-2.5 py-1.5 rounded-lg transition-colors"><Plus size={12} /> Menu ({b.menu?.length ?? 0})</button>}
+              {b.status === 'approved' && <button type="button" onClick={() => setMenuFor(b)} className="inline-flex items-center gap-1 bg-blue-100 hover:bg-blue-200 text-navy-800 text-[11px] font-bold px-2.5 py-1.5 rounded-lg transition-colors"><PencilLine size={12} /> Edit Menu</button>}
               <button type="button" onClick={() => setDetail(b)} className="w-8 h-8 rounded-lg ring-1 ring-blue-200 text-navy-600 hover:bg-blue-50 flex items-center justify-center transition-colors" aria-label={`Kelola ${b.name}`} title="Detail & kelola"><MoreHorizontal size={15} /></button>
             </div>
           </div>
