@@ -667,12 +667,12 @@ export default function BusinessDashboard() {
                 {{
                   home: 'Ringkasan semua usahamu dalam satu tempat.',
                   update: 'Pantau jangkauan, pasang promo, dan atur status buka usaha yang sudah tayang.',
-                  usaha: 'Tambah, lihat detail, edit, dan kelola setiap usaha milikmu.',
+                  usaha: 'Kelola satu profil usaha dan tambahkan banyak menu atau produk.',
                   ulasan: 'Apa kata konsumen tentang usahamu.',
                 }[view]}
               </p>
             </div>
-            {view !== 'update' && <AddButton className="hidden sm:inline-flex lg:hidden xl:inline-flex" />}
+            {view !== 'update' && list.length === 0 && <AddButton className="hidden sm:inline-flex lg:hidden xl:inline-flex" />}
           </motion.div>
 
           {state === 'loading' && (
