@@ -106,3 +106,9 @@ export function completeness(b) {
 }
 
 export const reviewReasons = (r) => (r?.reasons?.length ? reasonText(r.reasons) : []);
+
+// Kelola daftar menu tanpa mengubah status verifikasi usaha.
+export async function updateBusinessMenu(biz, menu) {
+  const { data } = await axios.patch(`/api/businesses/${biz.id}/menu`, { menu }, { headers: authHeader() });
+  return data;
+}
