@@ -3,7 +3,7 @@ import { MapContainer, TileLayer, Marker, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { motion, AnimatePresence } from 'motion/react';
-import { Clock, CheckCircle2, Flag, Check, X, Search, ListFilter, MapPin, ChevronRight, Phone, Globe, Clock3, CalendarDays, Wallet, Instagram } from 'lucide-react';
+import { Clock, CheckCircle2, Flag, Check, X, Search, ListFilter, MapPin, ChevronRight } from 'lucide-react';
 import { fetchAdminBusinesses, reviewBusiness } from '../lib/businessApi.js';
 import FloatingHeader from '../components/FloatingHeader.jsx';
 import { useStaggerIn } from '../lib/gsap.js';
@@ -17,7 +17,7 @@ const STATUS_META = {
 
 const statusIcon = (status, selected) => {
   const size = selected ? 42 : 32;
-  const color = STATUS_META[status].color;
+  const color = (STATUS_META[status] ?? STATUS_META.pending).color;
   // pin berbentuk tetes; antrean menunggu diberi denyut agar mudah ditemukan
   return L.divIcon({
     className: '',
@@ -231,9 +231,9 @@ export default function AdminCommand() {
               <div className="min-w-0">
                 <span
                   className="inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-1 rounded-full"
-                  style={{ background: `${STATUS_META[selected.status].color}18`, color: STATUS_META[selected.status].color }}
+                  style={{ background: `${(STATUS_META[selected.status] ?? STATUS_META.pending).color}18`, color: STATUS_META[selected.status].color }}
                 >
-                  {STATUS_META[selected.status].label}
+                  {(STATUS_META[selected.status] ?? STATUS_META.pending).label}
                 </span>
                 <h3 className="font-heading font-extrabold text-base mt-2 leading-tight">{selected.name}</h3>
                 <p className="text-navy-500 text-xs mt-1">{label(selected.category)}{selected.subcategory ? ` · ${selected.subcategory}` : ''}</p>
@@ -246,13 +246,13 @@ export default function AdminCommand() {
             <div className="mt-3 rounded-xl bg-blue-50 border border-blue-100 p-3 space-y-2">
               <p className="text-xs"><span className="font-semibold text-navy-800">Pemilik:</span> <span className="text-navy-600">{selected.owner || '—'}</span></p>
               {selected.address && <p className="flex items-start gap-2 text-xs text-navy-600"><MapPin size={14} className="mt-0.5 shrink-0 text-navy-500" /> <span>{selected.address}</span></p>}
-              {selected.phone && <p className="flex items-center gap-2 text-xs text-navy-600"><Phone size={13} className="shrink-0 text-navy-500" /> {selected.phone}</p>}
-              {selected.website && <p className="flex items-center gap-2 text-xs min-w-0"><Globe size={13} className="shrink-0 text-navy-500" /><a href={selected.website} target="_blank" rel="noreferrer" className="text-info hover:underline truncate">{selected.website}</a></p>}
-              {selected.instagram && <p className="flex items-center gap-2 text-xs min-w-0"><Instagram size={13} className="shrink-0 text-navy-500" /><span className="text-navy-600 truncate">{selected.instagram}</span></p>}
-              {selected.price_range && <p className="flex items-center gap-2 text-xs text-navy-600"><Wallet size={13} className="shrink-0 text-navy-500" /> {formatPrice(selected.price_range) || "Rentang harga tersedia"}</p>}
-              {selected.open_hours && <p className="flex items-start gap-2 text-xs text-navy-600"><Clock3 size={13} className="mt-0.5 shrink-0 text-navy-500" /><span>{formatHours(selected.open_hours) || "Jam operasional belum diisi"}</span></p>}
+              {selected.phone && <p className="flex items-center gap-2 text-xs text-navy-600"><span className="w-4 shrink-0 text-center text-[10px] font-bold text-navy-500">HP</span> {selected.phone}</p>}
+              {selected.website && <p className="flex items-center gap-2 text-xs min-w-0"><span className="w-4 shrink-0 text-center text-[10px] font-bold text-navy-500">WEB</span><a href={selected.website} target="_blank" rel="noreferrer" className="text-info hover:underline truncate">{selected.website}</a></p>}
+              {selected.instagram && <p className="flex items-center gap-2 text-xs min-w-0"><span className="w-4 shrink-0 text-center text-[10px] font-bold text-navy-500">IG</span><span className="text-navy-600 truncate">{selected.instagram}</span></p>}
+              {selected.price_range && <p className="flex items-center gap-2 text-xs text-navy-600"><span className="w-4 shrink-0 text-center text-[10px] font-bold text-navy-500">Rp</span> {formatPrice(selected.price_range) || "Rentang harga tersedia"}</p>}
+              {selected.open_hours && <p className="flex items-start gap-2 text-xs text-navy-600"><Clock size={13} className="mt-0.5 shrink-0 text-navy-500" /><span>{formatHours(selected.open_hours) || "Jam operasional belum diisi"}</span></p>}
               {selected.established_year && <p className="text-xs text-navy-600">Berdiri sejak {selected.established_year}</p>}
-              {selected.created_at && <p className="flex items-center gap-2 text-[11px] text-navy-500"><CalendarDays size={13} className="shrink-0" /> Terdaftar {new Date(selected.created_at).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}</p>}
+              {selected.created_at && <p className="flex items-center gap-2 text-[11px] text-navy-500"><Clock size={13} className="shrink-0" /> Terdaftar {new Date(selected.created_at).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}</p>}
             </div>
             {selected.description && <div className="mt-3"><p className="text-[11px] font-bold text-navy-700 mb-1">Tentang usaha</p><p className="text-xs text-navy-600 leading-relaxed">{selected.description}</p></div>}
             {activeLabels(selected.services).length > 0 && <div className="mt-3"><p className="text-[11px] font-bold text-navy-700 mb-1">Layanan</p><div className="flex flex-wrap gap-1.5">{activeLabels(selected.services).map((item) => <span key={item} className="text-[10px] bg-blue-50 border border-blue-100 text-navy-600 px-2 py-1 rounded-full">{item}</span>)}</div></div>}
