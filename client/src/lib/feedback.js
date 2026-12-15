@@ -17,9 +17,9 @@ export async function fetchReviews(business) {
   return data.map((r) => ({ ...r, source: 'api' }));
 }
 
-export async function submitReview(business, user, { rating, comment }) {
-  const { data } = await axios.post(`/api/businesses/${business.id}/reviews`, { rating, comment }, { headers: authHeader() });
-  return { ...data, user_name: user.name, source: 'api' };
+export async function submitReview(business, { name, email, rating, comment }) {
+  const { data } = await axios.post(`/api/businesses/${business.id}/reviews`, { name, email, rating, comment });
+  return { ...data, source: 'api' };
 }
 
 export async function submitReport(business, _user, { reason, detail }) {
