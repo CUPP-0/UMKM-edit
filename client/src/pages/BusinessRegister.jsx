@@ -517,7 +517,7 @@ export default function BusinessRegister() {
                   </div>
                   <div className={`rounded-2xl overflow-hidden border-2 transition-colors ${e.pin ? 'border-danger' : pos ? 'border-success/60' : 'border-blue-200'}`}>
                     <MapContainer center={pos ?? DEFAULT_CENTER} zoom={pos ? 17 : 14} className="h-72 w-full">
-                      <TileLayer url="https://tiles.stadiamaps.com/tiles/alidade_smooth/{z}/{x}/{y}{r}.png" attribution="&copy; Stadia Maps &copy; OpenStreetMap" />
+                      <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" attribution="&copy; OpenStreetMap contributors" />
                       <LocationPicker pos={pos} onPick={setPin} />
                       <Recenter pos={flyTo} />
                     </MapContainer>
