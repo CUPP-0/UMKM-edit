@@ -300,11 +300,11 @@ export default function Landing() {
   return (
     <div ref={rootRef} className="min-h-screen bg-white font-body text-navy-800 overflow-x-clip">
       {/* ═══ Navbar pill navy — selalu terlihat, area sekitarnya blur ═══ */}
-      <header className={`fixed inset-x-0 z-50 transition-all duration-500 ${scrolled ? 'top-3' : 'top-0'}`}>
-        <div className={`relative transition-all duration-500 ${scrolled ? 'px-4' : 'px-0'}`}>
+      <header className={`fixed inset-x-0 z-50 transition-all duration-500 ${scrolled || navSearchOpen ? 'top-3' : 'top-0'}`}>
+        <div className={`relative transition-all duration-500 ${scrolled || navSearchOpen ? 'px-4' : 'px-0'}`}>
         <nav
-          className={`mx-auto pl-5 sm:pl-8 pr-5 sm:pr-8 h-16 sm:h-[4.5rem] flex items-center gap-3 sm:gap-8 border transition-all duration-500 ${scrolled
-            ? `max-w-7xl rounded-[32px] shadow-xl ${navOnBlue ? 'bg-white/95 text-navy-800 border-white shadow-black/15' : 'bg-navy-800/95 text-blue-50 border-navy-700 shadow-navy-900/25'}`
+          className={`mx-auto pl-5 sm:pl-8 pr-5 sm:pr-8 h-16 sm:h-[4.5rem] flex items-center gap-3 sm:gap-8 border transition-all duration-500 ${scrolled || navSearchOpen
+            ? `max-w-7xl rounded-[32px] shadow-xl ${navSearchOpen ? 'bg-white text-navy-800 border-blue-200 shadow-black/15' : navOnBlue ? 'bg-white/95 text-navy-800 border-white shadow-black/15' : 'bg-navy-800/95 text-blue-50 border-navy-700 shadow-navy-900/25'}`
             : 'w-full max-w-none rounded-none border-transparent bg-transparent text-navy-800 shadow-none'}`}
         >
           {navSearchOpen ? (
