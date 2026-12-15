@@ -13,6 +13,7 @@ import ProfileMenu from '../components/ProfileMenu.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { weeklyHours, openStatus } from '../lib/place.js';
 import { PAYMENT_OPTIONS, AMENITY_OPTIONS, labelOf } from '../lib/businessForm.js';
+import { geocodeArea } from '../lib/geocode.js';
 import {
   fetchMyBusinesses, updateOps, removeBusiness, fetchOwnerReviews, activityOf, completeness, catMeta, reviewReasons,
 } from '../lib/myBusinesses.js';
@@ -403,6 +404,9 @@ export default function BusinessDashboard() {
   const [filter, setFilter] = useState('semua');
   const [q, setQ] = useState('');
   const [revBiz, setRevBiz] = useState('semua');
+  const [locationDraft, setLocationDraft] = useState(null);
+  const [locationQuery, setLocationQuery] = useState('');
+  const [locationBusy, setLocationBusy] = useState(false);
   const statsRef = useRef(null);
   useStaggerIn(statsRef, [view, state]);
 
@@ -475,6 +479,11 @@ export default function BusinessDashboard() {
   const live = list.filter((b) => b.status === 'approved');
   const selKey = params.get('biz');
   const selected = live.find((b) => b.key === selKey) ?? live[0] ?? null;
+  useEffect(() => {
+    if (!selected) { setLocationDraft(null); setLocationQuery(''); return; }
+    setLocationDraft([selected.latitude, selected.longitude]);
+    setLocationQuery(selected.address ?? '');
+  }, [selected?.key, selected?.latitude, selected?.longitude, selected?.address]);
   const nameWords = (user?.name ?? 'Kamu').replace(/\(.*?\)/g, '').trim().split(/\s+/);
   const firstName = ['bu', 'ibu', 'pak', 'bapak', 'mas', 'mbak'].includes(nameWords[0]?.toLowerCase()) ? nameWords.slice(0, 2).join(' ') : nameWords[0];
   const hour = new Date().getHours();
@@ -494,6 +503,28 @@ export default function BusinessDashboard() {
   })();
 
   const openUpdate = (b) => { setDetail(null); go('update', { biz: b.key }); };
+
+  const searchBusinessLocation = async () => {
+    if (!locationQuery.trim()) return flash('Masukkan nama tempat atau alamat terlebih dahulu', 'err');
+    setLocationBusy(true);
+    try {
+      const result = await geocodeArea(locationQuery.trim());
+      if (!result) return flash('Lokasi tidak ditemukan. Coba nama tempat atau alamat yang lebih lengkap.', 'err');
+      setLocationDraft(result.pos);
+      setLocationQuery(result.detail);
+      flash('Lokasi ditemukan. Periksa pin di peta sebelum menyimpan.');
+    } catch {
+      flash('Gagal mencari lokasi. Periksa koneksi internet lalu coba lagi.', 'err');
+    } finally { setLocationBusy(false); }
+  };
+
+  const saveBusinessLocation = async () => {
+    if (!selected || !locationDraft) return;
+    if (!locationQuery.trim()) return flash('Nama lokasi atau alamat wajib diisi', 'err');
+    try {
+      await patch(selected, { latitude: locationDraft[0], longitude: locationDraft[1], address: locationQuery.trim() }, 'Lokasi usaha berhasil diperbarui');
+    } catch { /* pesan kegagalan ditampilkan oleh patch */ }
+  };
 
   /* ─── kartu usaha ─── */
   const bizCard = (b, i) => {
@@ -788,9 +819,17 @@ export default function BusinessDashboard() {
                               url="https://tiles.stadiamaps.com/tiles/alidade_smooth/{z}/{x}/{y}{r}.png"
                               attribution='&copy; <a href="https://stadiamaps.com/">Stadia Maps</a> &copy; <a href="https://openmaptiles.org/">OpenMapTiles</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
                             />
-                            <FlyTo center={[selected.latitude, selected.longitude]} />
-                            <Circle center={[selected.latitude, selected.longitude]} radius={2000} pathOptions={{ color: '#24406B', weight: 2, dashArray: '8 8', fillColor: '#B8D8EA', fillOpacity: 0.2 }} />
-                            <Marker position={[selected.latitude, selected.longitude]} icon={pinIcon(selected)} />
+                            <FlyTo center={locationDraft ?? [selected.latitude, selected.longitude]} />
+                            <Circle center={locationDraft ?? [selected.latitude, selected.longitude]} radius={2000} pathOptions={{ color: '#24406B', weight: 2, dashArray: '8 8', fillColor: '#B8D8EA', fillOpacity: 0.2 }} />
+                            <Marker
+                              position={locationDraft ?? [selected.latitude, selected.longitude]}
+                              icon={pinIcon(selected)}
+                              draggable
+                              eventHandlers={{ dragend: (event) => {
+                                const point = event.target.getLatLng();
+                                setLocationDraft([point.lat, point.lng]);
+                              } }}
+                            />
                           </MapContainer>
 
                           <motion.div key={selected.key} initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease: 'easeOut', delay: 0.1 }} className="absolute bottom-0 left-0 right-0 z-[1000] p-3 sm:p-4">
@@ -818,6 +857,30 @@ export default function BusinessDashboard() {
                                     <p className="text-[10px] sm:text-[11px] text-navy-500 leading-tight mt-0.5">{s.label}</p>
                                   </div>
                                 ))}
+                              </div>
+                              <div className="mt-4 border-t border-blue-100 pt-4">
+                                <div className="flex items-center justify-between gap-2 mb-2">
+                                  <p className="text-xs font-heading font-bold text-navy-800 flex items-center gap-1.5"><MapPin size={14} /> Perbarui lokasi usaha</p>
+                                  <span className="text-[10px] text-navy-500">Geser pin untuk memindahkan</span>
+                                </div>
+                                <div className="flex flex-col sm:flex-row gap-2">
+                                  <input
+                                    value={locationQuery}
+                                    onChange={(e) => setLocationQuery(e.target.value)}
+                                    onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); searchBusinessLocation(); } }}
+                                    placeholder="Ketik nama tempat atau alamat baru…"
+                                    aria-label="Nama tempat atau alamat usaha"
+                                    className="min-w-0 flex-1 border border-blue-200 rounded-xl px-3 py-2.5 text-xs text-navy-800 outline-none focus:border-navy-500 focus:ring-2 focus:ring-blue-100"
+                                  />
+                                  <button type="button" onClick={searchBusinessLocation} disabled={locationBusy || !locationQuery.trim()} className="inline-flex items-center justify-center gap-1.5 bg-blue-100 hover:bg-blue-200 text-navy-800 text-xs font-bold px-3.5 py-2.5 rounded-xl disabled:opacity-50">
+                                    {locationBusy ? <Loader2 size={13} className="animate-spin" /> : <Search size={13} />} Cari lokasi
+                                  </button>
+                                  <button type="button" onClick={saveBusinessLocation} disabled={busyKey === selected.key || !locationDraft} className="inline-flex items-center justify-center gap-1.5 bg-navy-800 hover:bg-navy-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl disabled:opacity-50">
+                                    {busyKey === selected.key ? <Loader2 size={13} className="animate-spin" /> : <CheckCircle2 size={13} />} Simpan lokasi
+                                  </button>
+                                </div>
+                                <p className="text-[10px] text-navy-500 mt-2">Cari dengan nama tempat, lalu sesuaikan posisi pin dengan cara drag & drop. Lokasi baru akan langsung disimpan dan digunakan pada peta konsumen.</p>
+                                {locationDraft && <p className="text-[10px] text-navy-500 mt-1 font-data">Koordinat: {locationDraft[0].toFixed(6)}, {locationDraft[1].toFixed(6)}</p>}
                               </div>
                               <p className="text-[10px] text-navy-500 mt-2.5">
                                 {selected.metrics ? 'Aktivitas tercatat dalam 7 hari terakhir.' : 'Statistik akan muncul setelah usaha dilihat konsumen.'}
