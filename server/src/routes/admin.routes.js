@@ -38,7 +38,7 @@ router.get('/businesses', async (_req, res) => {
   const settings = await getSettings();
   const { rows } = await query(
     `SELECT b.id, b.name, b.category, b.subcategory, b.description, b.address, b.latitude, b.longitude,
-            b.phone, b.website, b.instagram, b.open_hours, b.price_range, b.created_at, b.suspended, b.auto_hidden,
+            b.phone, b.website, b.instagram, b.open_hours, b.price_range, b.services, b.payments, b.amenities, b.established_year, b.created_at, b.suspended, b.auto_hidden,
             u.name AS owner,
             (SELECT AVG(r.rating) FROM reviews r WHERE r.business_id = b.id AND r.moderation_status = 'published') AS rating,
             (SELECT COALESCE(SUM(m.views), 0)::int FROM business_metrics m WHERE m.business_id = b.id) AS views,
