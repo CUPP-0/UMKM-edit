@@ -955,12 +955,17 @@ export default function BusinessDashboard() {
                 {/* ═══ MANAJEMEN USAHA ═══ */}
                 {view === 'usaha' && (
                   <div className="mt-6 pb-8">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <label className="flex items-center gap-2 bg-white ring-1 ring-blue-200 focus-within:ring-navy-600 rounded-xl px-3 py-2 w-full sm:max-w-sm transition-shadow">
-                        <Search size={14} className="text-navy-500" />
-                        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari nama menu atau produk..." className="w-full bg-transparent text-xs outline-none" aria-label="Cari menu atau produk" />
+                    <div className="flex flex-wrap sm:flex-nowrap items-center gap-2">
+                      <label className="flex items-center gap-2 bg-white ring-1 ring-blue-200 focus-within:ring-navy-600 rounded-xl px-3 py-2 flex-1 min-w-0 sm:max-w-sm transition-shadow">
+                        <Search size={14} className="text-navy-500 shrink-0" />
+                        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari nama menu atau produk..." className="w-full min-w-0 bg-transparent text-xs outline-none" aria-label="Cari menu atau produk" />
                         {q && <button type="button" onClick={() => setQ('')} aria-label="Hapus pencarian"><X size={13} className="text-navy-500" /></button>}
                       </label>
+                      {list[0]?.editId != null && (
+                        <Link to={`/daftar-usaha?edit=${list[0].editId}`} className="inline-flex items-center justify-center gap-1.5 bg-yellow-500 hover:bg-yellow-400 text-navy-900 text-xs font-bold px-4 py-2.5 rounded-xl transition-colors shrink-0">
+                          <Plus size={14} /> Tambah Menu
+                        </Link>
+                      )}
                     </div>
 
                     {list.length === 0 ? (
