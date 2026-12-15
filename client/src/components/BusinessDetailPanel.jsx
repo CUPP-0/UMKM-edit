@@ -268,7 +268,7 @@ export default function BusinessDetailPanel({
       const savedReview = await submitReview(biz, form);
       setReviews((list) => [savedReview, ...list]);
       setReviewState({ sending: false, error: '', done: true });
-      setForm({ rating: 0, comment: '' });
+      setForm({ name: '', email: '', rating: 0, comment: '' });
     } catch (err) {
       setReviewState({ sending: false, error: err.response?.data?.message ?? 'Ulasan gagal dikirim. Coba lagi.', done: false });
     }
@@ -576,12 +576,14 @@ export default function BusinessDetailPanel({
                     </div>
                   </div>
 
-undefined
+                  {!reviewState.done && (
+                    <form onSubmit={sendReview} className="border border-blue-200 rounded-2xl p-4">
+                      <p className="text-sm font-semibold text-navy-800">Beri rating & ulasan</p>
                       <p className="text-xs text-navy-500 mt-1">Tidak perlu masuk. Cukup isi nama dan email.</p>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">
                         <div>
                           <label htmlFor="review-name" className="block text-xs font-semibold text-navy-700 mb-1">Nama</label>
-                          <input id="review-name" type="text" required maxLength={100} autoComplete="name" value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value.slice(0, 100) }))} placeholder="Nama kamu" className="w-full bg-blue-50 border border-transparent focus:border-navy-600 focus:bg-white rounded-xl px-3 py-2.5 text-sm outline-none transition-colors" />
+                          <input id="review-name" type="text" required minLength={2} maxLength={100} autoComplete="name" value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value.slice(0, 100) }))} placeholder="Nama kamu" className="w-full bg-blue-50 border border-transparent focus:border-navy-600 focus:bg-white rounded-xl px-3 py-2.5 text-sm outline-none transition-colors" />
                         </div>
                         <div>
                           <label htmlFor="review-email" className="block text-xs font-semibold text-navy-700 mb-1">Email</label>
@@ -592,6 +594,7 @@ undefined
                       <label htmlFor="review-comment" className="sr-only">Komentar</label>
                       <textarea
                         id="review-comment"
+                        required
                         value={form.comment}
                         onChange={(e) => setForm((f) => ({ ...f, comment: e.target.value.slice(0, 500) }))}
                         rows={3}
@@ -605,8 +608,10 @@ undefined
                         </button>
                       </div>
                       {reviewState.error && <p className="text-xs font-semibold text-danger mt-2">{reviewState.error}</p>}
-                      {reviewState.done && <p className="flex items-center gap-1 text-xs font-semibold text-success mt-2"><Check size={13} /> Terima kasih! Ulasanmu sudah tayang.</p>}
                     </form>
+                  )}
+                  {reviewState.done && (
+                    <p className="flex items-center gap-1 text-xs font-semibold text-success mt-2"><Check size={13} /> Terima kasih! Ulasanmu sudah dikirim.</p>
                   )}
 
                   <div className="space-y-4">
