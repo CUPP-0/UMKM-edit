@@ -105,7 +105,11 @@ router.patch('/:id/menu', requireAuth, async (req, res) => {
     if (!name || (price != null && (!Number.isFinite(price) || price < 0 || price > 1000000000))) {
       return res.status(400).json({ message: 'Nama atau harga menu tidak valid' });
     }
-    clean.push({ name, price, ...(desc ? { desc } : {}) });
+    const image = item?.image ?? null;
+    if (image != null && (typeof image !== 'string' || !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(image) || image.length > 2000000)) {
+      return res.status(400).json({ message: 'Foto menu harus JPG/PNG/WEBP dan maksimal ±1,5 MB setelah kompresi' });
+    }
+    clean.push({ name, price, ...(desc ? { desc } : {}), ...(image ? { image } : {}) });
   }
   const { rows: [business] } = await query(
     `UPDATE businesses SET menu = $1::jsonb, updated_at = NOW()
