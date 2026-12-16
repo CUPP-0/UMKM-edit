@@ -425,7 +425,7 @@ export default function Landing() {
                                 <LayoutGrid size={15} className="text-navy-500" /> Dashboard Usaha
                               </Link>
                             )}
-                            {user.account_type !== 'konsumen' && user.email_verified && !hasBusiness && (
+                            {user.email_verified && !hasBusiness && (
                               <Link to="/daftar-usaha" className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-blue-50 transition-colors">
                                 <Store size={15} className="text-navy-500" /> Daftarkan Usaha
                               </Link>
