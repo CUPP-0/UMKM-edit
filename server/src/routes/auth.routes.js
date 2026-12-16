@@ -117,8 +117,8 @@ router.post('/register', authLimiter, async (req, res) => {
   const phone = typeof req.body?.phone === 'string' ? req.body.phone.trim() : '';
   const name = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
   const email = normalizeEmail(req.body?.email);
-  // Role keamanan tetap ditentukan server; jenis akun publik hanya konsumen atau pelaku usaha.
-  const accountType = req.body?.account_type === 'pelaku' ? 'pelaku' : 'konsumen';
+  // Semua pendaftaran publik membuat akun konsumen. Status pelaku usaha diberikan setelah usaha didaftarkan.
+  const accountType = 'konsumen';
   if (!name || name.length > 100 || !PHONE_PATTERN.test(phone) || !validEmail(email)) {
     return res.status(400).json({ message: 'Nama, nomor HP, dan email yang valid wajib diisi' });
   }
@@ -149,7 +149,7 @@ router.post('/register', authLimiter, async (req, res) => {
           const [corrected] = await tx.update(users).set({ email, account_type: accountType }).where(eq(users.id, pendingUser.id)).returning();
           return corrected;
         }
-        // Correct credentials recover SMTP failures or an expired signup; keep the account type selected on the latest signup attempt.
+        // Correct credentials recover SMTP failures or an expired signup; public signup remains a consumer account.
         const [updatedPending] = await tx.update(users).set({ account_type: accountType }).where(eq(users.id, pendingUser.id)).returning();
         return updatedPending;
       }
