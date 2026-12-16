@@ -142,6 +142,7 @@ export const consumerBusinessVisits = pgTable('consumer_business_visits', {
   foreignKey({ name: 'consumer_business_visits_user_id_fkey', columns: [t.user_id], foreignColumns: [users.id] }).onDelete('cascade'),
   foreignKey({ name: 'consumer_business_visits_business_id_fkey', columns: [t.business_id], foreignColumns: [businesses.id] }).onDelete('cascade'),
   primaryKey({ name: 'consumer_business_visits_pkey', columns: [t.user_id, t.business_id] }),
+  check('consumer_business_visits_count_check', sql`${t.visit_count} > 0`),
   index('idx_consumer_business_visits_recent').on(t.user_id, t.last_visited),
 ]).enableRLS();
 
