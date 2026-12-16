@@ -1,4 +1,4 @@
-import { recordBusinessActivity } from '../lib/businessApi.js';
+import { recordBusinessActivity, recordConsumerVisit } from '../lib/businessApi.js';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
@@ -162,7 +162,10 @@ export default function BusinessDetailPanel({
 
   useEffect(() => {
     recordBusinessActivity(biz.id, 'view');
-  }, [biz.id]);
+    if (user?.account_type === 'konsumen' && user.role !== 'admin') {
+      recordConsumerVisit(biz.id).catch(() => {});
+    }
+  }, [biz.id, user?.id, user?.account_type, user?.role]);
 
   const trackContact = () => recordBusinessActivity(biz.id, 'contact');
 
