@@ -5,7 +5,7 @@ import {
   MapPin, Search, Store, ArrowRight, Star, BadgeCheck, Clock,
   Phone, ChevronRight, Wallet, MousePointer2,
   ChefHat, CupSoda, Wheat, Hammer, Scissors, WashingMachine, Cookie, Shirt,
-  Leaf, Flame, Citrus, X, LayoutGrid, LogOut, Sparkles, Menu,
+  Leaf, Flame, Citrus, X, LayoutGrid, LogOut, Sparkles, Menu, UserRound,
 } from 'lucide-react';
 import { useAuth, useBusinessStatus } from '../context/AuthContext.jsx';
 import { scrollReveal } from '../lib/scrollReveal.js';
