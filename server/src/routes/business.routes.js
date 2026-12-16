@@ -209,6 +209,22 @@ router.get('/:id', publicLimiter, async (req, res) => {
   res.json(business);
 });
 
+router.post('/:id/visit', requireAuth, async (req, res) => {
+  if (req.user.account_type !== 'konsumen' || req.user.role === 'admin') {
+    return res.status(403).json({ message: 'Riwayat kunjungan hanya tersedia untuk akun konsumen.' });
+  }
+  const { rowCount } = await query(
+    `INSERT INTO consumer_business_visits (user_id, business_id, last_visited, visit_count)
+     SELECT $1, id, NOW(), 1 FROM businesses
+     WHERE id = $2 AND status = 'approved' AND NOT suspended AND NOT auto_hidden
+     ON CONFLICT (user_id, business_id) DO UPDATE
+       SET last_visited = NOW(), visit_count = consumer_business_visits.visit_count + 1`,
+    [req.user.id, req.params.id]
+  );
+  if (!rowCount) return res.status(404).json({ message: 'Usaha tidak ditemukan.' });
+  res.status(204).end();
+});
+
 router.post('/:id/metrics', publicLimiter, async (req, res) => {
   const kind = req.body?.kind;
   if (!['view', 'contact'].includes(kind)) return res.status(400).json({ message: 'Jenis aktivitas tidak valid' });
