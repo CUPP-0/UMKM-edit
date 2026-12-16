@@ -82,9 +82,10 @@ DATABASE_URL=postgresql://postgres.PROJECT_REF:PASSWORD_DB@HOST_POOLER:5432/post
 MIGRATION_DATABASE_URL=
 DATABASE_SSL_CA_FILE=
 JWT_SECRET=nilai-acak-yang-dibuat-env-init
+OWNER_DATA_KEY=hasil-node-crypto-randomBytes-32-base64
 ```
 
-Nilai `PROJECT_REF`, `HOST_POOLER`, dan username harus mengikuti URI dashboard, bukan disalin mentah dari contoh. Password dalam URI perlu di-URL-encode bila mengandung karakter seperti `@`, `#`, `/`, atau `:`. Gunakan password **database**, bukan password login akun Supabase.
+Buat `OWNER_DATA_KEY` dengan perintah `node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"`. Kunci ini dipakai untuk enkripsi data identitas pemilik usaha. Simpan backup dan jangan pernah menggantinya setelah ada pengajuan tersimpan. Nilai `PROJECT_REF`, `HOST_POOLER`, dan username harus mengikuti URI dashboard, bukan disalin mentah dari contoh. Password dalam URI perlu di-URL-encode bila mengandung karakter seperti `@`, `#`, `/`, atau `:`. Gunakan password **database**, bukan password login akun Supabase.
 
 Backend ini menyambung PostgreSQL secara langsung melalui `pg`/Drizzle. **Tidak perlu `SUPABASE_URL`, anon key, atau service role key untuk menjalankan alur ini.** Jangan menaruh database URI atau password di `client/.env`.
 
