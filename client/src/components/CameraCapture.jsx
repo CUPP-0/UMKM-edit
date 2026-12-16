@@ -11,6 +11,7 @@ export default function CameraCapture({ label, value, onChange, initialFacing = 
 
   useEffect(() => {
     let active = true;
+    if (value) { streamRef.current?.getTracks().forEach(track => track.stop()); streamRef.current = null; return undefined; }
     setBusy(true);
     setError('');
     const request = navigator.mediaDevices?.getUserMedia({ video: { facingMode: { ideal: facing }, width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false });
@@ -23,7 +24,7 @@ export default function CameraCapture({ label, value, onChange, initialFacing = 
       })
       .catch(() => { if (active) { setBusy(false); setError('Kamera tidak dapat dibuka. Izinkan akses kamera dan pastikan halaman menggunakan HTTPS.'); } });
     return () => { active = false; streamRef.current?.getTracks().forEach(track => track.stop()); streamRef.current = null; };
-  }, [facing]);
+  }, [facing, value]);
 
   const capture = async () => {
     const video = videoRef.current;
