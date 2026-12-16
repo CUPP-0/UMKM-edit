@@ -16,7 +16,7 @@ const origins = (process.env.CLIENT_ORIGIN ?? 'http://localhost:5173').split(','
 app.disable('x-powered-by');
 app.use(helmet());
 app.use(cors({ origin: origins }));
-app.use(express.json({ limit: '12mb' }));
+app.use(express.json({ limit: '18mb' }));
 
 app.get('/api/health', async (_req, res) => {
   const { rows } = await query('SELECT NOW() AS time');
