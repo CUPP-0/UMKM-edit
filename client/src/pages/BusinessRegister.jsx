@@ -156,6 +156,7 @@ export default function BusinessRegister() {
     }
   });
   const [step, setStep] = useState(editId ? 2 : 0);
+  useEffect(() => { if (!editId) setForm(f => ({ ...f, owner_name: user?.name ?? f.owner_name, phone: f.phone || user?.phone || '' })); }, [editId, user?.id, user?.name, user?.phone]);
   const [errors, setErrors] = useState({});
   const [restored, setRestored] = useState(() => !editId && Boolean(localStorage.getItem(draftKey)));
   const [editing, setEditing] = useState(null);
