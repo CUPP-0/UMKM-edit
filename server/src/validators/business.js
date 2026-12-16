@@ -80,10 +80,12 @@ export function parseBusiness(body = {}, { strict = true } = {}) {
 
   let photos;
   let owner_id_doc;
+  let owner_face_doc;
   try {
     const p = body.photos ?? {};
     photos = { front: image(p.front), interior: image(p.interior), products: (Array.isArray(p.products) ? p.products : []).slice(0, 3).map(image).filter(Boolean) };
     owner_id_doc = image(body.owner_id_doc);
+    owner_face_doc = image(body.owner_face_doc);
   } catch (err) {
     errors.push(err.message);
   }
@@ -100,7 +102,10 @@ export function parseBusiness(body = {}, { strict = true } = {}) {
     values: {
       name, category, subcategory, description, established_year: year, phone, website, instagram,
       address, address_detail, latitude, longitude, open_hours, price_range, services, payments, amenities, menu,
-      photos, photo_url: photos?.front ?? null, owner_id_doc,
+      photos, photo_url: photos?.front ?? null, owner_id_doc, owner_face_doc,
+      owner_nik: str(body.owner_nik, 16),
+      owner_birth_date: str(body.owner_birth_date, 10),
+      owner_address: str(body.owner_address, 300),
     },
   };
 }
