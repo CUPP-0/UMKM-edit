@@ -23,7 +23,7 @@ API default: http://localhost:5000/api. `GET /api/health` memeriksa koneksi data
 
 ## Environment backend
 
-Simpan konfigurasi di **`server/.env`** atau environment host. Jangan commit kredensial.
+Simpan konfigurasi di **`server/.env`** atau environment host. Jangan commit kredensial. Buat kunci enkripsi dengan PowerShell: `node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"`, lalu isi hasilnya ke `OWNER_DATA_KEY`. Gunakan nilai yang sama di semua instance backend. Jika kunci hilang atau diganti, data identitas lama tidak dapat didekripsi.
 
 | Variabel | Isi / bawaan |
 |---|---|
@@ -34,6 +34,7 @@ Simpan konfigurasi di **`server/.env`** atau environment host. Jangan commit kre
 | `MIGRATION_DATABASE_URL` | Opsional; direct connection atau Session pooler 5432 untuk migrasi |
 | `DATABASE_SSL_CA_FILE` | Opsional; path CA Supabase jika tidak dipercaya trust store sistem |
 | `JWT_SECRET` | Secret acak minimal 32 karakter; dibuat `env:init` |
+| `OWNER_DATA_KEY` | **Wajib**; kunci acak 32 byte untuk enkripsi AES-256-GCM NIK, tanggal lahir, alamat KTP, foto KTP, dan selfie. Jangan diganti setelah data tersimpan; simpan cadangannya secara aman. |
 | `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PHONE`, `ADMIN_PASSWORD` | Data satu-satunya admin untuk `npm run db:seed-admin`; password minimal 12 karakter berisi huruf & angka; boleh dihapus setelah admin dibuat |
 | `SMTP_HOST` | Host SMTP penyedia email |
 | `SMTP_PORT` | `587`; sesuaikan penyedia |
