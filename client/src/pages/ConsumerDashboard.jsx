@@ -100,6 +100,7 @@ export default function ConsumerDashboard() {
               </div>
               <div className="ml-auto flex shrink-0 items-center gap-2 lg:ml-0">
                 <button type="button" onClick={()=>setSearchOpen(true)} aria-label="Cari usaha" className="flex h-9 w-9 items-center justify-center rounded-full border border-blue-200 bg-white text-navy-800 shadow-sm lg:hidden"><Search size={17}/></button>
+                <Link to="/akun?tab=notifications" aria-label="Notifikasi promo dan informasi" title="Notifikasi promo dan informasi" className="relative flex h-9 w-9 items-center justify-center rounded-full border border-blue-200 bg-white text-navy-800 shadow-sm hover:bg-blue-50"><Bell size={17}/></Link>
                 <Link to="/akun" className="inline-flex items-center gap-1.5 rounded-full bg-yellow-500 px-3 py-2.5 text-sm font-heading font-bold text-navy-800 transition-colors hover:bg-yellow-400 sm:px-5"><UserRound size={15}/><span className="hidden sm:inline">Akun Konsumen</span></Link>
                 <ProfileMenu/>
               </div>
