@@ -87,7 +87,6 @@ export default function Register() {
   const [pending, setPending] = useState(() => restorePending(location.state?.verificationEmail));
   const [step, setStep] = useState(() => restorePending(location.state?.verificationEmail) ? 2 : 0);
   const [form, setForm] = useState({ name: '', phone: '', email: '', password: '', confirm: '' });
-  const [accountType, setAccountType] = useState('konsumen');
   const [touched, setTouched] = useState({});
   const [agree, setAgree] = useState(false);
   const [showPw, setShowPw] = useState(false);
@@ -148,7 +147,7 @@ export default function Register() {
     if (!stepValid || !agree || loading || registerRetryIn > 0) return;
     setLoading(true);
     try {
-      const data = await register(form.name.trim(), form.phone.trim(), form.password, form.email.trim().toLowerCase(), accountType);
+      const data = await register(form.name.trim(), form.phone.trim(), form.password, form.email.trim().toLowerCase());
       beginVerification(data);
     } catch (err) {
       const data = err.response?.data;
@@ -208,7 +207,7 @@ export default function Register() {
     <AuthShell
       title="Satu akun untuk"
       accent="semua yang lokal."
-      subtitle="Simpan usaha favorit, pantau informasi terbaru, dan temukan kembali tempat yang pernah kamu lihat. Kamu juga bisa memilih akun pelaku usaha."
+      subtitle="Buat akun untuk menyimpan usaha favorit, melihat riwayat kunjungan, dan mendapatkan informasi terbaru dari usaha pilihanmu."
     >
           {step === 1 && (
             <button type="button" onClick={() => setStep(0)} className="mb-4 inline-flex items-center gap-1.5 text-xs font-bold text-navy-500 hover:text-navy-800">
@@ -260,24 +259,8 @@ export default function Register() {
                   className="space-y-4"
                 >
                   {correctingEmail && <p role="status" className="text-xs text-navy-700 bg-blue-50 rounded-xl px-3 py-2.5">Perbaiki email, lalu gunakan nama, nomor HP, dan password pendaftaran yang sama. Jika halaman tadi dimuat ulang, isi kembali data tersebut.</p>}
-                  <div className="space-y-2">
-                    <p className="text-xs font-bold text-navy-700">Jenis akun</p>
-                    <div className="grid grid-cols-2 gap-2">
-                      <button type="button" onClick={() => setAccountType('konsumen')} aria-pressed={accountType === 'konsumen'}
-                        className={`rounded-xl border p-3 text-left transition-colors ${accountType === 'konsumen' ? 'border-navy-800 bg-blue-50 ring-1 ring-navy-800' : 'border-blue-200 bg-white hover:bg-blue-50'}`}>
-                        <span className="block text-sm font-bold text-navy-800">Konsumen</span>
-                        <span className="block text-[11px] text-navy-500 mt-1">Favorit, riwayat & info promo</span>
-                      </button>
-                      <button type="button" onClick={() => setAccountType('pelaku')} aria-pressed={accountType === 'pelaku'}
-                        className={`rounded-xl border p-3 text-left transition-colors ${accountType === 'pelaku' ? 'border-navy-800 bg-blue-50 ring-1 ring-navy-800' : 'border-blue-200 bg-white hover:bg-blue-50'}`}>
-                        <span className="block text-sm font-bold text-navy-800">Pelaku Usaha</span>
-                        <span className="block text-[11px] text-navy-500 mt-1">Daftarkan & kelola usaha</span>
-                      </button>
-                    </div>
-                  </div>
-
                   <p className="flex items-center gap-2 text-xs font-semibold text-navy-700 bg-yellow-500/15 rounded-xl px-3 py-2.5">
-                    <Store size={15} className="text-yellow-600 shrink-0" /> {accountType === 'konsumen' ? 'Akun konsumen untuk menyimpan favorit, riwayat kunjungan, dan mengikuti promo usaha.' : 'Akun pelaku usaha untuk mendaftarkan dan mengelola profil usaha setelah email diverifikasi.'}
+                    <Store size={15} className="text-yellow-600 shrink-0" /> Akun konsumen untuk menyimpan favorit, melihat riwayat kunjungan, dan mengikuti promo usaha. Ingin mendaftarkan usaha? Bisa dilakukan setelah masuk.
                   </p>
                   <Field label="Nama Lengkap" error={showErr('name')} valid={validOf('name')}>
                     <User size={17} className="text-navy-500 shrink-0" />
