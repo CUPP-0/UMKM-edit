@@ -45,3 +45,27 @@ export function requireAdmin(req, res, next) {
   }
   next();
 }
+
+export async function optionalAuth(req, res, next) {
+  const header = req.headers.authorization;
+  if (!header) return next();
+  const token = /^Bearer ([^\\s]+)$/i.exec(header)?.[1];
+  if (!token) return res.status(401).json({ message: 'Sesi tidak valid, silakan login ulang' });
+  try {
+    const { id, version = 0 } = jwt.verify(token, jwtSecret(), { algorithms: ['HS256'] });
+    if (!Number.isInteger(id) || id <= 0 || !Number.isInteger(version) || version < 0) {
+      return res.status(401).json({ message: 'Sesi tidak valid, silakan login ulang' });
+    }
+    const [user] = await db.select({
+      id: users.id, role: users.role, name: users.name, email: users.email,
+      suspended_at: users.suspended_at, token_version: users.token_version,
+    }).from(users).where(eq(users.id, id));
+    if (!user || user.suspended_at || user.token_version !== version) {
+      return res.status(401).json({ message: 'Sesi tidak valid, silakan login ulang' });
+    }
+    req.user = user;
+    return next();
+  } catch {
+    return res.status(401).json({ message: 'Sesi tidak valid, silakan login ulang' });
+  }
+}
