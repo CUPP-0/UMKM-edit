@@ -108,7 +108,7 @@ export async function profileOf(user) {
     await db.update(users).set({ account_type: 'pelaku' }).where(eq(users.id, user.id));
   }
   // pengguna selalu masuk ke beranda; pendaftaran usaha dimulai dari tombol "Daftarkan Usaha" di sana
-  const landing = user.role === 'admin' ? '/admin' : '/';
+  const landing = user.role === 'admin' ? '/admin' : accountType === 'konsumen' ? '/akun' : '/';
   return { ...safe, account_type: accountType, business_count: businessCount, landing };
 }
 
@@ -117,8 +117,8 @@ router.post('/register', authLimiter, async (req, res) => {
   const phone = typeof req.body?.phone === 'string' ? req.body.phone.trim() : '';
   const name = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
   const email = normalizeEmail(req.body?.email);
-  // Pendaftaran publik hanya untuk pelaku usaha; role/account_type dari klien diabaikan.
-  const accountType = 'pelaku';
+  // Role keamanan tetap ditentukan server; jenis akun publik hanya konsumen atau pelaku usaha.
+  const accountType = req.body?.account_type === 'pelaku' ? 'pelaku' : 'konsumen';
   if (!name || name.length > 100 || !PHONE_PATTERN.test(phone) || !validEmail(email)) {
     return res.status(400).json({ message: 'Nama, nomor HP, dan email yang valid wajib diisi' });
   }
@@ -146,7 +146,7 @@ router.post('/register', authLimiter, async (req, res) => {
         }
         if (pendingUser.email !== email) {
           await tx.delete(emailVerifications).where(eq(emailVerifications.user_id, pendingUser.id));
-          const [corrected] = await tx.update(users).set({ email }).where(eq(users.id, pendingUser.id)).returning();
+          const [corrected] = await tx.update(users).set({ email, account_type: accountType }).where(eq(users.id, pendingUser.id)).returning();
           return corrected;
         }
         // Correct credentials recover SMTP failures or an expired signup; never replace the pending password.
