@@ -52,7 +52,7 @@ export async function apiSubmissions() {
     submission: withDocs({
       ...b,
       submitted_at: b.created_at,
-      owner: { name: b.owner_name, phone: b.owner_phone, since: b.owner_since ?? null, businesses: b.owner_business_count ?? null, nik: null },
+      owner: b.owner ?? { name: b.owner_name, phone: b.owner_phone, since: b.owner_since ?? null, businesses: b.owner_business_count ?? null, nik: b.owner_nik ?? null, birth_date: b.owner_birth_date ?? null, address: b.owner_address ?? null },
     }),
   }));
 }
