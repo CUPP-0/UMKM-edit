@@ -102,10 +102,28 @@ export default function Landing() {
   }, [user?.id, user?.role, user?.account_type]);
 
   const navigate = useNavigate();
+
+  const toggleNotifications = async () => {
+    if (notificationOpen) { setNotificationOpen(false); return; }
+    setNotificationOpen(true);
+    setNotificationLoading(true);
+    try {
+      const items = await fetchConsumerNotifications();
+      setNotificationItems(items);
+    } catch {
+      setNotificationItems([]);
+    } finally {
+      setNotificationLoading(false);
+    }
+  };
+
   const [q, setQ] = useState('');
   const [profileOpen, setProfileOpen] = useState(false);
   const [navSearchOpen, setNavSearchOpen] = useState(false);
   const [promoNotificationCount, setPromoNotificationCount] = useState(0);
+  const [notificationOpen, setNotificationOpen] = useState(false);
+  const [notificationItems, setNotificationItems] = useState([]);
+  const [notificationLoading, setNotificationLoading] = useState(false);
 
   // parallax lembut pada komposisi hero
   const { scrollY } = useScroll();
@@ -390,10 +408,10 @@ export default function Landing() {
             )}
 
             {user && user.role !== 'admin' && user.account_type === 'konsumen' && (
-              <Link to="/akun?tab=notifications" aria-label="Notifikasi promo dan informasi" title="Notifikasi promo dan informasi" className={`relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition-colors ${!scrolled || navOnBlue ? 'border-navy-300 text-navy-800 hover:border-yellow-500' : 'border-blue-300/40 text-blue-50 hover:border-yellow-500'}`}>
+              <button type="button" onClick={toggleNotifications} aria-expanded={notificationOpen} aria-label="Notifikasi promo dan informasi" title="Notifikasi promo dan informasi" className={`relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition-colors ${!scrolled || navOnBlue ? 'border-navy-300 text-navy-800 hover:border-yellow-500' : 'border-blue-300/40 text-blue-50 hover:border-yellow-500'}`}>
                 <Bell size={17}/>
                 {promoNotificationCount > 0 && <span className="absolute right-2 top-2 h-2 w-2 rounded-full border border-white bg-red-500" />}
-              </Link>
+              </button>
             )}
             {user && user.role !== 'admin' && user.email_verified && (
               <MotionLink to={user.account_type === 'konsumen' ? "/akun" : hasBusiness ? "/dashboard" : "/daftar-usaha"} whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.95 }} aria-label={user.account_type === 'konsumen' ? "Akun Konsumen" : hasBusiness ? "Dashboard Usaha" : "Daftarkan Usaha"} className="flex items-center gap-1.5 bg-yellow-500 hover:bg-yellow-400 text-navy-800 text-sm font-heading font-bold px-3 sm:px-5 py-2.5 rounded-full transition-colors">
@@ -943,6 +961,30 @@ export default function Landing() {
               </div>
             </motion.div>
           </motion.div>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {notificationOpen && (
+          <>
+            <motion.button type="button" aria-label="Tutup notifikasi" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} onClick={()=>setNotificationOpen(false)} className="fixed inset-0 z-[80] cursor-default bg-navy-950/10" />
+            <motion.aside initial={{opacity:0,y:-28,scale:.97}} animate={{opacity:1,y:0,scale:1}} exit={{opacity:0,y:-28,scale:.97}} transition={{type:'spring',stiffness:380,damping:30}} className="fixed right-3 top-24 z-[81] w-[min(92vw,390px)] overflow-hidden rounded-3xl border border-blue-100 bg-white shadow-2xl sm:right-6">
+              <div className="flex items-center justify-between border-b border-blue-100 bg-white px-5 py-4">
+                <div><h2 className="font-heading text-lg font-extrabold text-navy-900">Notifikasi</h2><p className="text-xs text-navy-500">Promo dan informasi untukmu</p></div>
+                <button type="button" onClick={()=>setNotificationOpen(false)} aria-label="Tutup notifikasi" className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-50 text-navy-700 hover:bg-blue-100"><X size={17}/></button>
+              </div>
+              <div className="max-h-[min(65vh,520px)] overflow-y-auto">
+                {notificationLoading ? <div className="flex items-center justify-center gap-2 p-10 text-sm text-navy-500"><span className="h-4 w-4 animate-spin rounded-full border-2 border-blue-200 border-t-navy-700"/> Memuat notifikasi...</div>
+                : notificationItems.length === 0 ? <div className="px-6 py-10 text-center"><Bell size={27} className="mx-auto text-navy-300"/><p className="mt-3 text-sm font-bold text-navy-800">Belum ada notifikasi</p><p className="mt-1 text-xs text-navy-500">Promo dari usaha favoritmu akan muncul di sini.</p></div>
+                : notificationItems.map((item,index)=><button key={item.business_id+'-'+index} type="button" onClick={()=>{setNotificationOpen(false);navigate('/explore?usaha='+encodeURIComponent(item.business_id));}} className="flex w-full items-start gap-3 border-b border-blue-50 px-5 py-4 text-left transition-colors hover:bg-blue-50">
+                    <span className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${item.type==='promo'?'bg-yellow-100 text-yellow-700':'bg-blue-100 text-navy-700'}`}>{item.type==='promo'?<Tag size={17}/>:<Info size={17}/>}</span>
+                    <span className="min-w-0 flex-1"><span className="block text-sm font-bold text-navy-900">{item.name}</span><span className="mt-1 block text-xs leading-relaxed text-navy-600">{item.type==='promo'?(item.promo||'Ada promo baru dari usaha favoritmu.'):'Ada informasi terbaru dari usaha favoritmu.'}</span><span className="mt-1.5 block text-[10px] font-semibold uppercase tracking-wide text-navy-400">{item.type==='promo'?'Promo usaha':'Informasi usaha'}</span></span>
+                    <ChevronRight size={16} className="mt-2 shrink-0 text-navy-300"/>
+                  </button>)}
+              </div>
+              <div className="border-t border-blue-100 bg-blue-50/70 px-5 py-3"><button type="button" onClick={()=>{setNotificationOpen(false);navigate('/akun?tab=notifications');}} className="w-full text-center text-xs font-extrabold text-navy-700 hover:text-yellow-700">Lihat semua notifikasi</button></div>
+            </motion.aside>
+          </>
         )}
       </AnimatePresence>
     </div>
