@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { motion, useScroll, useTransform, AnimatePresence, useMotionValueEvent } from 'motion/react';
 import {
   MapPin, Search, Store, ArrowRight, Star, BadgeCheck, Clock,
-  Phone, ChevronRight, Wallet, MousePointer2,
+  Phone, ChevronRight, Wallet, MousePointer2, Bell,
   ChefHat, CupSoda, Wheat, Hammer, Scissors, WashingMachine, Cookie, Shirt,
   Leaf, Flame, Citrus, X, LayoutGrid, LogOut, Sparkles, Menu, UserRound,
 } from 'lucide-react';
@@ -13,11 +13,13 @@ import { gsap, ScrollTrigger, useGSAP, splitLines, useMagnetic, useScrollChoreog
 import { fetchNearbyPlaces, toCard } from '../lib/placeCards.js';
 import SectionTag from '../components/landing/SectionTag.jsx';
 import TrendingSection from '../components/landing/TrendingSection.jsx';
+import PersonalizedPromoSection from '../components/landing/PersonalizedPromoSection.jsx';
 import JourneySection from '../components/landing/JourneySection.jsx';
 import PhotoStory from '../components/landing/PhotoStory.jsx';
 import TrustSection from '../components/landing/TrustSection.jsx';
 import SiteFooter from '../components/landing/SiteFooter.jsx';
 import { SUGGESTIONS } from '../../../shared/smartSearch.mjs';
+import { fetchConsumerNotifications } from '../lib/businessApi.js';
 
 const MotionLink = motion.create(Link);
 
@@ -87,10 +89,23 @@ const hero = (delay = 0) => ({
 export default function Landing() {
   const { user, logout } = useAuth();
   const { hasBusiness } = useBusinessStatus();
+  useEffect(() => {
+    if (!user || user.role === 'admin' || user.account_type !== 'konsumen') {
+      setPromoNotificationCount(0);
+      return undefined;
+    }
+    const ctrl = new AbortController();
+    fetchConsumerNotifications(ctrl.signal)
+      .then(items => { if (!ctrl.signal.aborted) setPromoNotificationCount(items.length); })
+      .catch(() => {});
+    return () => ctrl.abort();
+  }, [user?.id, user?.role, user?.account_type]);
+
   const navigate = useNavigate();
   const [q, setQ] = useState('');
   const [profileOpen, setProfileOpen] = useState(false);
   const [navSearchOpen, setNavSearchOpen] = useState(false);
+  const [promoNotificationCount, setPromoNotificationCount] = useState(0);
 
   // parallax lembut pada komposisi hero
   const { scrollY } = useScroll();
@@ -372,6 +387,13 @@ export default function Landing() {
                   Daftar
                 </MotionLink>
               </>
+            )}
+
+            {user && user.role !== 'admin' && user.account_type === 'konsumen' && (
+              <Link to="/akun?tab=notifications" aria-label="Notifikasi promo dan informasi" title="Notifikasi promo dan informasi" className={`relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition-colors ${!scrolled || navOnBlue ? 'border-navy-300 text-navy-800 hover:border-yellow-500' : 'border-blue-300/40 text-blue-50 hover:border-yellow-500'}`}>
+                <Bell size={17}/>
+                {promoNotificationCount > 0 && <span className="absolute right-2 top-2 h-2 w-2 rounded-full border border-white bg-red-500" />}
+              </Link>
             )}
             {user && user.role !== 'admin' && user.email_verified && (
               <MotionLink to={user.account_type === 'konsumen' ? "/akun" : hasBusiness ? "/dashboard" : "/daftar-usaha"} whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.95 }} aria-label={user.account_type === 'konsumen' ? "Akun Konsumen" : hasBusiness ? "Dashboard Usaha" : "Daftarkan Usaha"} className="flex items-center gap-1.5 bg-yellow-500 hover:bg-yellow-400 text-navy-800 text-sm font-heading font-bold px-3 sm:px-5 py-2.5 rounded-full transition-colors">
@@ -802,6 +824,7 @@ export default function Landing() {
       </section>
 
       {/* ═══ 02 Lagi rame — filter kategori interaktif ═══ */}
+      <PersonalizedPromoSection />
       <div data-chapter="Lagi rame"><TrendingSection onSelect={setSelected} /></div>
 
       {/* ═══ 03 Kenapa bisa dipercaya — bento grid verifikasi & keamanan ═══ */}
