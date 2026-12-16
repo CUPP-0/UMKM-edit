@@ -149,8 +149,9 @@ router.post('/register', authLimiter, async (req, res) => {
           const [corrected] = await tx.update(users).set({ email, account_type: accountType }).where(eq(users.id, pendingUser.id)).returning();
           return corrected;
         }
-        // Correct credentials recover SMTP failures or an expired signup; never replace the pending password.
-        return pendingUser;
+        // Correct credentials recover SMTP failures or an expired signup; keep the account type selected on the latest signup attempt.
+        const [updatedPending] = await tx.update(users).set({ account_type: accountType }).where(eq(users.id, pendingUser.id)).returning();
+        return updatedPending;
       }
       const [created] = await tx.insert(users).values({ name, phone, email, password: hash, account_type: accountType }).returning();
       return created;
