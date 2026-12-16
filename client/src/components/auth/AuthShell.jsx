@@ -1,13 +1,13 @@
 import { useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { MapPin, BadgeCheck, Wallet, Clock } from 'lucide-react';
+import { MapPin, Heart, History, Bell } from 'lucide-react';
 import BackButton from '../BackButton.jsx';
 import { gsap, useGSAP, splitLines, prefersReducedMotion, EASE_OUT } from '../../lib/gsap.js';
 
 const FACTS = [
-  { icon: Wallet, t: 'Gratis', d: 'tanpa komisi' },
-  { icon: BadgeCheck, t: 'Terverifikasi', d: 'ditinjau admin' },
-  { icon: Clock, t: '≤ 24 jam', d: 'sampai tayang' },
+  { icon: Heart, t: 'Favorit', d: 'simpan usaha pilihan' },
+  { icon: History, t: 'Riwayat', d: 'temukan lagi kapan saja' },
+  { icon: Bell, t: 'Info terbaru', d: 'promo & kabar usaha' },
 ];
 // jalur rute dari rumah ke warung; panjangnya dihitung saat animasi agar garis "tergambar"
 const ROUTE = 'M70 330 C 140 300, 150 230, 220 214 S 330 170, 360 104';
