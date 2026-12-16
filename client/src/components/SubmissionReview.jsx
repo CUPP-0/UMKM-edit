@@ -240,6 +240,8 @@ export default function SubmissionReview({ item, onClose, onDecide, sla, adminNa
                 <Field label="Nama pemilik">{s.owner?.name}</Field>
                 <Field label="No. HP akun" empty={!s.owner?.phone}>{s.owner?.phone}</Field>
                 <Field label="NIK (KTP)" empty={!s.owner?.nik}><span className="font-mono text-xs">{s.owner?.nik}</span></Field>
+                <Field label="Tanggal lahir" empty={!s.owner?.birth_date}>{s.owner?.birth_date}</Field>
+                <Field label="Alamat KTP" empty={!s.owner?.address}>{s.owner?.address}</Field>
                 <Field label="Akun dibuat" empty={!s.owner?.since}>{s.owner?.since && fmtDate(s.owner.since)}</Field>
                 <Field label="Usaha lain" empty={s.owner?.businesses == null}>{s.owner?.businesses ? `${s.owner.businesses} usaha sudah tayang` : 'Belum ada — pengajuan pertama'}</Field>
               </dl>
@@ -308,7 +310,7 @@ export default function SubmissionReview({ item, onClose, onDecide, sla, adminNa
                 );
               })}
             </div>
-            <p className="text-[11px] text-navy-500 mt-2.5">* wajib dari produsen. KTP hanya terlihat oleh admin dan tidak pernah ditampilkan ke konsumen.</p>
+            <p className="text-[11px] text-navy-500 mt-2.5">* wajib dari produsen. KTP dan foto wajah disimpan terenkripsi dan hanya dibuka di panel admin untuk pemeriksaan manual. Sistem tidak melakukan pencocokan biometrik otomatis.</p>
           </Section>
 
           <Section icon={Sparkles} title="Detail Tambahan">
