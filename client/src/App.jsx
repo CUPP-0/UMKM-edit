@@ -18,12 +18,12 @@ const ConsumerDashboard = lazy(() => import('./pages/ConsumerDashboard.jsx'));
 const ExploreMap = lazy(() => import('./components/ExploreMap.jsx'));
 
 // hak akses di server tetap divalidasi per endpoint; guard ini hanya mengarahkan tampilan
-function Protected({ children, admin = false, verified = false }) {
+function Protected({ children, admin = false, verified = false, owner = false }) {
   const { user } = useAuth();
   if (!user) return <Navigate to="/login" replace />;
   if (admin && user.role !== 'admin') return <Navigate to="/" replace />;
   if (!admin && user.role === 'admin') return <Navigate to="/admin" replace />;
-  if (!admin && user.account_type !== 'pelaku') return <Navigate to="/akun" replace />;
+  if (owner && user.account_type !== 'pelaku') return <Navigate to="/akun" replace />;
   if (verified && !user.email_verified) return <NeedVerification />;
   return children;
 }
@@ -55,9 +55,9 @@ export default function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/akun" element={<Protected><ConsumerDashboard /></Protected>} />
-          <Route path="/dashboard" element={<Protected><BusinessDashboard /></Protected>} />
-          <Route path="/usaha" element={<Protected><PelakuHome /></Protected>} />
-          <Route path="/daftar-usaha" element={<Protected verified><BusinessRegister /></Protected>} />
+          <Route path="/dashboard" element={<Protected owner><BusinessDashboard /></Protected>} />
+          <Route path="/usaha" element={<Protected owner><PelakuHome /></Protected>} />
+          <Route path="/daftar-usaha" element={<Protected owner verified><BusinessRegister /></Protected>} />
           <Route path="/admin" element={<Protected admin><AdminDashboard /></Protected>} />
           <Route path="/admin/peta" element={<Protected admin><AdminCommand /></Protected>} />
           <Route path="*" element={<NotFound />} />
