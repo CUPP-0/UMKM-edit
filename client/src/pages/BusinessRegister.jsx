@@ -497,7 +497,7 @@ export default function BusinessRegister() {
                     <TextInput icon={User} value={user?.name ?? form.owner_name ?? ''} disabled readOnly />
                   </Field>
                   <Field label="NIK" required error={e.owner_nik}>
-                    <TextInput inputMode="numeric" maxLength={16} value={form.owner_nik ?? ''} onChange={ev => set('owner_nik', ev.target.value.replace(/\\D/g, '').slice(0,16))} placeholder="16 digit NIK sesuai KTP" error={e.owner_nik}/>
+                    <TextInput inputMode="numeric" maxLength={16} value={form.owner_nik ?? ''} onChange={ev => set('owner_nik', ev.target.value.replace(/\D/g, '').slice(0,16))} placeholder="16 digit NIK sesuai KTP" error={e.owner_nik}/>
                   </Field>
                   <Field label="Tanggal lahir" required error={e.owner_birth_date}>
                     <TextInput type="date" value={form.owner_birth_date ?? ''} onChange={ev => set('owner_birth_date', ev.target.value)} error={e.owner_birth_date}/>
