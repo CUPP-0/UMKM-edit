@@ -276,6 +276,25 @@ export default function ExploreMap() {
     setParams((p) => { const n = new URLSearchParams(p); n.delete('usaha'); return n; }, { replace: true });
   };
 
+  // Riwayat konsumen disimpan per akun di browser; membuka detail usaha mencatat kunjungan.
+  useEffect(() => {
+    if (!selected || user?.account_type !== 'konsumen' || !user?.id) return;
+    const key = `pl_visit_history_${user.id}`;
+    try {
+      const current = JSON.parse(localStorage.getItem(key) || '[]');
+      const entry = {
+        id: selected.id,
+        name: selected.name,
+        address: selected.address,
+        category: selected.category,
+        photo_url: selected.photo_url || selected.photo,
+        visited_at: new Date().toISOString(),
+      };
+      const next = [entry, ...current.filter(item => String(item.id) !== String(selected.id))].slice(0, 30);
+      localStorage.setItem(key, JSON.stringify(next));
+    } catch { /* Riwayat tidak mengganggu pembukaan detail usaha jika storage diblokir. */ }
+  }, [selected, user?.id, user?.account_type]);
+
   // HP: ketuk pin → kartu ringkas dulu (seperti Google Maps); desktop langsung panel detail
   const onMarker = (biz) => {
     if (isDesktop()) select(biz);
