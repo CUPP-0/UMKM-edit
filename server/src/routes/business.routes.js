@@ -5,7 +5,7 @@ import { businesses, users } from '../db/schema.js';
 import rateLimit from 'express-rate-limit';
 import { validateId } from '../middlewares/id.middleware.js';
 import { recordBusinessMetrics } from '../businessMetrics.js';
-import { requireAuth, requireVerifiedEmail } from '../middlewares/auth.middleware.js';
+import { requireAuth, requireVerifiedEmail, optionalAuth } from '../middlewares/auth.middleware.js';
 import { parseBusiness, PUBLIC_COLUMNS } from '../validators/business.js';
 import { parseQuery, searchBusinesses, describe } from '../../../shared/smartSearch.mjs';
 import { getSettings, lockSettings, refreshAutoHidden } from '../services/settings.js';
@@ -247,7 +247,7 @@ router.get('/:id/reviews', async (req, res) => {
 });
 
 // ulasan publik — pengunjung cukup mengisi nama dan email, tanpa akun/login
-router.post('/:id/reviews', reviewLimiter, async (req, res) => {
+router.post('/:id/reviews', reviewLimiter, optionalAuth, async (req, res) => {
   const name = typeof req.body?.name === 'string' ? req.body.name.trim().slice(0, 100) : '';
   const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase().slice(0, 254) : '';
   const rating = Number(req.body?.rating);
@@ -261,9 +261,10 @@ router.post('/:id/reviews', reviewLimiter, async (req, res) => {
   const moderationStatus = (await getSettings()).reviewMod ? 'pending' : 'published';
   const { rows } = await query(
     `INSERT INTO reviews (business_id, user_id, author_name, author_email, rating, comment, moderation_status)
-     SELECT id, NULL, $2, $3, $4, $5, $6 FROM businesses WHERE id = $1 AND status = 'approved' AND NOT suspended AND NOT auto_hidden
+     SELECT id, $7, COALESCE($2, $8), COALESCE($3, $9), $4, $5, $6
+     FROM businesses WHERE id = $1 AND status = 'approved' AND NOT suspended AND NOT auto_hidden
      RETURNING id, business_id, user_id, author_name AS user_name, rating, comment, created_at, moderation_status`,
-    [req.params.id, name, email, rating, comment, moderationStatus]
+    [req.params.id, name || null, email || null, rating, comment, moderationStatus, req.user?.id ?? null, req.user?.name ?? null, req.user?.email ?? null]
   );
   if (!rows[0]) return res.status(404).json({ message: 'Usaha tidak ditemukan' });
   res.status(201).json(rows[0]);
