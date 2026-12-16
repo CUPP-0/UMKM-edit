@@ -856,7 +856,7 @@ export default function BusinessRegister() {
               {Object.keys(errors).length > 0 && <p className="text-[11px] font-semibold text-danger">Lengkapi {Object.keys(errors).length} isian yang ditandai.</p>}
               {step < STEPS.length - 1 ? (
                 <button type="button" onClick={next} className="ml-auto flex items-center gap-1.5 bg-navy-800 hover:bg-navy-700 text-blue-50 text-sm font-heading font-bold px-5 py-3 rounded-xl transition-colors">
-                  Lanjut <ArrowRight size={15} />
+                  {step === 0 ? 'Lanjut ke foto wajah' : step === 1 ? 'Lanjut ke informasi usaha' : 'Lanjut'} <ArrowRight size={15} />
                 </button>
               ) : (
                 <button type="button" onClick={submit} disabled={loading} className="ml-auto flex items-center gap-2 bg-yellow-500 hover:bg-yellow-400 disabled:opacity-60 text-navy-800 text-sm font-heading font-bold px-5 py-3 rounded-xl shadow-lg shadow-yellow-500/25 transition-colors">
