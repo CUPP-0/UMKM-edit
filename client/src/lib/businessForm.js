@@ -50,6 +50,10 @@ export const emptyForm = () => ({
   menu: [],
   photos: { front: null, interior: null, products: [] },
   owner_id_doc: null,
+  owner_face_doc: null,
+  owner_nik: '',
+  owner_birth_date: '',
+  owner_address: '',
 });
 
 export function composeAddress(a = {}) {
@@ -167,6 +171,10 @@ export function toRecord(f) {
     menu: f.menu.map((m) => ({ name: m.name.trim(), price: m.price === '' ? null : Number(m.price), desc: m.desc?.trim() || undefined })),
     photos: f.photos,
     owner_id_doc: f.owner_id_doc,
+    owner_face_doc: f.owner_face_doc,
+    owner_nik: f.owner_nik,
+    owner_birth_date: f.owner_birth_date,
+    owner_address: f.owner_address,
   };
 }
 
@@ -194,7 +202,11 @@ export function toForm(r) {
     amenities: r.amenities ?? [],
     menu: (r.menu ?? []).map((m) => ({ name: m.name ?? '', price: m.price == null ? '' : String(m.price), desc: m.desc ?? '' })),
     photos: { front: r.photos?.front ?? r.photo_url ?? null, interior: r.photos?.interior ?? null, products: r.photos?.products ?? [] },
-    owner_id_doc: r.owner_id_doc ?? null,
+    owner_id_doc: null,
+    owner_face_doc: null,
+    owner_nik: '',
+    owner_birth_date: '',
+    owner_address: '',
   };
 }
 
@@ -224,7 +236,8 @@ export function documentsOf(r) {
     { type: 'Foto tampak depan', url: p.front ?? r.photo_url ?? null, required: true },
     { type: 'Foto kondisi tempat', url: p.interior ?? null, required: true },
     ...(products.length ? products.map((url, i) => ({ type: `Foto produk ${i + 1}`, url })) : [{ type: 'Foto produk', url: null }]),
-    { type: 'KTP pemilik', url: r.owner_id_doc ?? null, private: true },
+    { type: 'KTP pemilik', url: r.owner_id_doc ?? null, private: true, required: true },
+    { type: 'Foto wajah pemilik', url: r.owner_face_doc ?? null, private: true, required: true },
   ];
 }
 
