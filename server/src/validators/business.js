@@ -28,6 +28,10 @@ export function parseBusiness(body = {}, { strict = true } = {}) {
   const subcategory = str(body.subcategory, 40);
   const description = str(body.description, 500);
   const phone = str(body.phone, 16).replace(/[\s-]/g, '');
+  const owner_nik = str(body.owner_nik, 32);
+  const owner_birth_date = str(body.owner_birth_date, 20);
+  if (owner_nik && !/^\\d{16}$/.test(owner_nik)) errors.push('NIK harus tepat 16 digit.');
+  if (owner_birth_date && !/^\\d{4}-\\d{2}-\\d{2}$/.test(owner_birth_date));
   const latitude = typeof body.latitude === 'number' ? body.latitude : NaN;
   const longitude = typeof body.longitude === 'number' ? body.longitude : NaN;
 
