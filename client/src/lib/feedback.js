@@ -18,7 +18,7 @@ export async function fetchReviews(business) {
 }
 
 export async function submitReview(business, { name, email, rating, comment }) {
-  const { data } = await axios.post(`/api/businesses/${business.id}/reviews`, { name, email, rating, comment });
+  const { data } = await axios.post(`/api/businesses/${business.id}/reviews`, { name, email, rating, comment }, { headers: authHeader() });
   return { ...data, source: 'api' };
 }
 
