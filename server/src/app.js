@@ -9,6 +9,9 @@ import favoriteRoutes from './routes/favorite.routes.js';
 import profileRoutes from './routes/profile.routes.js';
 import notificationRoutes from './routes/notification.routes.js';
 import consumerRoutes from './routes/consumer.routes.js';
+import { validateOwnerDataKey } from './services/privateOwnerData.js';
+
+validateOwnerDataKey();
 
 export const app = express();
 const origins = (process.env.CLIENT_ORIGIN ?? 'http://localhost:5173').split(',').map(origin => origin.trim());
