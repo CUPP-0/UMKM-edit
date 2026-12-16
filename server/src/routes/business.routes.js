@@ -77,7 +77,10 @@ router.post('/', requireAuth, requireVerifiedEmail, async (req, res) => {
   if (!/^\d{16}$/.test(values.owner_nik ?? '') || !/^\d{4}-\d{2}-\d{2}$/.test(values.owner_birth_date ?? '') || !values.owner_address || !values.owner_id_doc || !values.owner_face_doc) {
     errors.push('Foto KTP, foto wajah, NIK, tanggal lahir, dan alamat pemilik wajib dilengkapi.');
   }
-  if (values.owner_birth_date && new Date(values.owner_birth_date) >= new Date()) errors.push('Tanggal lahir pemilik tidak valid.');
+  if (values.owner_birth_date) {
+    const birth = new Date(values.owner_birth_date);
+    if (!Number.isFinite(birth.getTime()) || birth.toISOString().slice(0, 10) !== values.owner_birth_date || birth >= new Date()) errors.push('Tanggal lahir pemilik tidak valid.');
+  }
   if (errors.length) return res.status(400).json({ message: errors[0], errors });
   const business = await db.transaction(async tx => {
     // Email verification is not evidence that a business owner has been vetted.
