@@ -60,6 +60,7 @@ Koneksi remote memverifikasi sertifikat TLS. Bila diperlukan, unduh CA project d
 
 ```powershell
 npm run db:push --prefix server
+npm run db:encrypt-owner-docs --prefix server
 ```
 
 `db:push` adalah alias untuk menjalankan file migrasi versioned, bukan perintah yang menghapus dan menyusun ulang data. Baseline dapat digunakan pada database kosong atau schema PesanLokal sebelumnya; migrasi berikutnya menambah dukungan OTP dan fitur backend. Jangan membuat ulang tabel lewat panduan lama.
