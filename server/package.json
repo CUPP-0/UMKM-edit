@@ -13,7 +13,8 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node scripts/migrate.js",
     "db:push": "npm run db:migrate",
-    "db:seed-admin": "node scripts/seed-admin.js"
+    "db:seed-admin": "node scripts/seed-admin.js",
+    "db:encrypt-owner-docs": "node scripts/encrypt-legacy-owner-docs.js"
   },
   "keywords": [],
   "author": "",
