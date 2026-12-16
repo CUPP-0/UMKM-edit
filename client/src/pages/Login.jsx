@@ -88,9 +88,9 @@ export default function Login() {
 
   return (
     <AuthShell
-      title="Usaha lokal, satu peta."
-      accent="Selamat datang kembali."
-      subtitle="Kelola usahamu, pantau ulasan, dan pasang promo untuk tetangga sekitar — semua dari satu akun."
+      title="Temukan yang lokal."
+      accent="Simpan yang kamu suka."
+      subtitle="Masuk untuk menyimpan usaha favorit, melihat kembali riwayat kunjungan, dan mendapatkan info promo serta kabar terbaru dari usaha pilihanmu."
     >
       <div ref={formRef}>
         <p data-enter className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.22em] text-navy-500">
@@ -99,7 +99,7 @@ export default function Login() {
         <h1 data-enter className="isolate font-heading font-extrabold text-3xl sm:text-[2.15rem] leading-tight tracking-tight mt-3">
           Masuk ke <span className="relative whitespace-nowrap">PesanLokal<span className="absolute left-0 right-0 bottom-1 h-2.5 bg-yellow-500/60 -z-10 rounded-sm" /></span>
         </h1>
-        <p data-enter className="text-sm text-navy-500 mt-2">Masuk dengan akun yang sudah terdaftar dan emailnya terverifikasi.</p>
+        <p data-enter className="text-sm text-navy-500 mt-2">Masuk dengan email atau nomor HP dan password akun PesanLokal.</p>
 
         <form onSubmit={submit} noValidate className="mt-8">
           <div data-fields className="space-y-3.5">
