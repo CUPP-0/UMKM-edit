@@ -191,7 +191,9 @@ export default function BusinessRegister() {
     if (editId || done) return undefined;
     const t = setTimeout(() => {
       try {
-        localStorage.setItem(draftKey, JSON.stringify({ form: { ...form, owner_id_doc: null, owner_face_doc: null }, at: Date.now() }));
+        localStorage.setItem(draftKey, JSON.stringify({ form: { ...form, owner_id_doc: null, owner_face_doc: null, owner_nik: '', owner_birth_date: '', owner_address: '' }, at: Date.now() }));
+      } catch {
+        localStorage.setItem(draftKey, JSON.stringify({ form: { ...form, photos: emptyForm().photos, owner_id_doc: null, owner_face_doc: null, owner_nik: '', owner_birth_date: '', owner_address: '' }, at: Date.now() }));
       } catch {
         localStorage.setItem(draftKey, JSON.stringify({ form: { ...form, photos: emptyForm().photos, owner_id_doc: null, owner_face_doc: null, owner_nik: '', owner_birth_date: '', owner_address: '' }, at: Date.now() }));
       }
