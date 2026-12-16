@@ -74,7 +74,7 @@ router.post('/', requireAuth, requireVerifiedEmail, async (req, res) => {
   if (existingBusiness) return res.status(409).json({ message: 'Akun ini sudah memiliki usaha. Kelola menu dari Dashboard Usaha.' });
   const settings = await getSettings();
   const { errors, values } = parseBusiness(req.body, { strict: settings.strict });
-  if (!/^\\d{16}$/.test(values.owner_nik ?? '') || !/^\\d{4}-\\d{2}-\\d{2}$/.test(values.owner_birth_date ?? '') || !values.owner_address || !values.owner_id_doc || !values.owner_face_doc) {
+  if (!/^\d{16}$/.test(values.owner_nik ?? '') || !/^\d{4}-\d{2}-\d{2}$/.test(values.owner_birth_date ?? '') || !values.owner_address || !values.owner_id_doc || !values.owner_face_doc) {
     errors.push('Foto KTP, foto wajah, NIK, tanggal lahir, dan alamat pemilik wajib dilengkapi.');
   }
   if (values.owner_birth_date && new Date(values.owner_birth_date) >= new Date()) errors.push('Tanggal lahir pemilik tidak valid.');
