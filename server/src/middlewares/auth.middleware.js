@@ -19,7 +19,7 @@ export async function requireAuth(req, res, next) {
   }
 
   const [user] = await db.select({ id: users.id, role: users.role, suspended_at: users.suspended_at,
-    token_version: users.token_version, email: users.email, email_verified_at: users.email_verified_at })
+    token_version: users.token_version, email: users.email, email_verified_at: users.email_verified_at, account_type: users.account_type })
     .from(users).where(eq(users.id, id));
   if (!user) return res.status(401).json({ message: 'Sesi tidak valid, silakan login ulang' });
   if (user.suspended_at) return res.status(403).json({ message: 'Akun ditangguhkan' });
