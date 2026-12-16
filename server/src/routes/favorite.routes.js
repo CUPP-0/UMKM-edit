@@ -10,6 +10,20 @@ const router = Router();
 router.use(requireAuth);
 router.param('id', validateId);
 
+router.get('/notifications', async (req, res) => {
+  const { rows } = await query(
+    `SELECT b.id, b.name, b.address, b.photo_url, b.promo, b.promo_until, b.updated_at,
+       CASE WHEN b.promo IS NOT NULL AND (b.promo_until IS NULL OR b.promo_until > NOW()) THEN 'promo' ELSE 'update' END AS type
+     FROM favorites f JOIN businesses b ON b.id = f.business_id
+     WHERE f.user_id = $1 AND b.status = 'approved' AND NOT b.suspended AND NOT b.auto_hidden
+       AND ((b.promo IS NOT NULL AND (b.promo_until IS NULL OR b.promo_until > NOW()))
+         OR b.updated_at >= NOW() - INTERVAL '30 days')
+     ORDER BY b.updated_at DESC, b.id DESC LIMIT 50`,
+    [req.user.id]
+  );
+  res.json(rows);
+});
+
 router.get('/', async (req, res) => {
   const { rows } = await query(
     `SELECT ${PUBLIC_COLUMNS} FROM businesses
