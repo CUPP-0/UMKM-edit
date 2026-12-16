@@ -11,6 +11,7 @@ import {
   ListPlus, Trash2, Eye, Lock, Copy, Sparkles, RotateCcw, Pencil, Info, Loader2, Tag,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
+import CameraCapture from '../components/CameraCapture.jsx';
 import {
   CATEGORY_OPTIONS, DAYS, SERVICE_OPTIONS, PAYMENT_OPTIONS, AMENITY_OPTIONS, labelOf,
   emptyForm, validateStep, toRecord, toForm, composeAddress, compressImage,
@@ -20,6 +21,8 @@ const DEFAULT_CENTER = [-6.2, 106.816666];
 const CAT_ICON = { kuliner: UtensilsCrossed, jasa: Wrench, toko: ShoppingBasket };
 
 const STEPS = [
+  { title: 'Identitas Pemilik', desc: 'Foto KTP dan lengkapi data diri pemilik usaha.', icon: User },
+  { title: 'Foto Wajah', desc: 'Ambil foto wajah untuk diperiksa admin bersama KTP.', icon: Camera },
   { title: 'Informasi Usaha', desc: 'Nama, kategori & deskripsi seperti yang tampil di peta.', icon: Store },
   { title: 'Alamat & Lokasi', desc: 'Alamat lengkap dan titik pin yang tepat.', icon: MapPin },
   { title: 'Kontak & Jam Buka', desc: 'Cara konsumen menghubungi dan kapan kamu buka.', icon: Clock },
@@ -147,12 +150,12 @@ export default function BusinessRegister() {
     if (editId) return emptyForm();
     try {
       const d = JSON.parse(localStorage.getItem(draftKey) ?? 'null');
-      return d ? { ...emptyForm(), ...d.form, owner_id_doc: null } : emptyForm();
+      return d ? { ...emptyForm(), ...d.form, owner_id_doc: null, owner_face_doc: null, owner_face_doc: null } : { ...emptyForm(), owner_name: user?.name ?? '', owner_nik: '', owner_birth_date: '', owner_address: '', owner_id_doc: null, owner_face_doc: null };
     } catch {
       return emptyForm();
     }
   });
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState(editId ? 2 : 0);
   const [errors, setErrors] = useState({});
   const [restored, setRestored] = useState(() => !editId && Boolean(localStorage.getItem(draftKey)));
   const [editing, setEditing] = useState(null);
@@ -188,9 +191,9 @@ export default function BusinessRegister() {
     if (editId || done) return undefined;
     const t = setTimeout(() => {
       try {
-        localStorage.setItem(draftKey, JSON.stringify({ form: { ...form, owner_id_doc: null }, at: Date.now() }));
+        localStorage.setItem(draftKey, JSON.stringify({ form: { ...form, owner_id_doc: null, owner_face_doc: null }, at: Date.now() }));
       } catch {
-        localStorage.setItem(draftKey, JSON.stringify({ form: { ...form, photos: emptyForm().photos, owner_id_doc: null }, at: Date.now() }));
+        localStorage.setItem(draftKey, JSON.stringify({ form: { ...form, photos: emptyForm().photos, owner_id_doc: null, owner_face_doc: null, owner_face_doc: null }, at: Date.now() }));
       }
     }, 600);
     return () => clearTimeout(t);
@@ -211,7 +214,24 @@ export default function BusinessRegister() {
   };
 
   const next = () => {
-    const e = validateStep(step, form);
+    if (!editId && step === 0) {
+      const e = {};
+      if (!form.owner_id_doc) e.owner_id_doc = 'Ambil foto KTP terlebih dahulu.';
+      if (!/^\\d{16}$/.test(form.owner_nik)) e.owner_nik = 'NIK harus terdiri dari 16 digit.';
+      if (!form.owner_birth_date) e.owner_birth_date = 'Tanggal lahir wajib diisi.';
+      if (form.owner_birth_date && new Date(form.owner_birth_date) >= new Date()) e.owner_birth_date = 'Tanggal lahir tidak valid.';
+      if (form.owner_address.trim().length < 8) e.owner_address = 'Alamat pemilik minimal 8 karakter.';
+      setErrors(e);
+      if (Object.keys(e).length) return;
+      goTo(1);
+      return;
+    }
+    if (!editId && step === 1) {
+      if (!form.owner_face_doc) { setErrors({ owner_face_doc: 'Ambil foto wajah terlebih dahulu.' }); return; }
+      goTo(2);
+      return;
+    }
+    const e = validateStep(step - 2, form);
     setErrors(e);
     if (Object.keys(e).length) {
       setTimeout(() => document.querySelector('[aria-invalid="true"], [role="alert"]')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
@@ -285,14 +305,17 @@ export default function BusinessRegister() {
   const record = useMemo(() => (form.latitude != null && form.name ? toRecord(form) : null), [form]);
 
   const submit = async () => {
+    if (!editId && (!form.owner_id_doc || !form.owner_face_doc || !/^\\d{16}$/.test(form.owner_nik) || !form.owner_birth_date || form.owner_address.trim().length < 8)) {
+      setStep(0); setSubmitError('Lengkapi identitas pemilik dan foto KTP serta wajah terlebih dahulu.'); return;
+    }
     for (let i = 0; i < 5; i += 1) {
       const e = validateStep(i, form);
-      if (Object.keys(e).length) { setErrors(e); setStep(i); return; }
+      if (Object.keys(e).length) { setErrors(e); setStep(i + 2); return; }
     }
     if (!agree) return setSubmitError('Centang pernyataan kebenaran data terlebih dahulu.');
     setSubmitError('');
     setLoading(true);
-    const rec = toRecord(form);
+    const rec = { ...toRecord(form), owner_nik: form.owner_nik, owner_birth_date: form.owner_birth_date, owner_address: form.owner_address, owner_face_doc: form.owner_face_doc };
     const token = localStorage.getItem('pl_token');
     try {
       if (!token) throw new Error('Sesi berakhir. Masuk ulang sebelum mengirim.');
@@ -458,8 +481,49 @@ export default function BusinessRegister() {
 
         <AnimatePresence mode="wait">
           <motion.div key={step} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }} transition={{ duration: 0.2 }} className="bg-white rounded-3xl shadow-2xl shadow-navy-800/10 p-6 sm:p-8 mt-4 space-y-5">
+            {!editId && step === 0 && (
+              <>
+                <div>
+                  <p className="font-heading font-bold text-base">1. Foto KTP pemilik usaha</p>
+                  <p className="text-xs text-navy-500 mt-1 mb-4">Ambil foto KTP langsung menggunakan kamera. Pastikan tulisan NIK dan nama terbaca jelas.</p>
+                  <CameraCapture label="Foto KTP" value={form.owner_id_doc} onChange={(v) => set('owner_id_doc', v)} />
+                  {e.owner_id_doc && <p className="text-xs text-danger mt-2">{e.owner_id_doc}</p>}
+                </div>
+                <div className="border-t border-blue-100 pt-4 space-y-4">
+                  <p className="font-heading font-bold text-base">2. Data diri pemilik</p>
+                  <Field label="Nama lengkap" hint="Diambil dari akun terdaftar">
+                    <TextInput icon={User} value={user?.name ?? form.owner_name ?? ''} disabled readOnly />
+                  </Field>
+                  <Field label="NIK" required error={e.owner_nik}>
+                    <TextInput inputMode="numeric" maxLength={16} value={form.owner_nik ?? ''} onChange={ev => set('owner_nik', ev.target.value.replace(/\\D/g, '').slice(0,16))} placeholder="16 digit NIK sesuai KTP" error={e.owner_nik}/>
+                  </Field>
+                  <Field label="Tanggal lahir" required error={e.owner_birth_date}>
+                    <TextInput type="date" value={form.owner_birth_date ?? ''} onChange={ev => set('owner_birth_date', ev.target.value)} error={e.owner_birth_date}/>
+                  </Field>
+                  <Field label="Alamat sesuai KTP" required error={e.owner_address}>
+                    <textarea value={form.owner_address ?? ''} onChange={ev => set('owner_address', ev.target.value.slice(0,300))} rows={3} placeholder="Alamat lengkap sesuai KTP" className={`${boxCls(e.owner_address)} resize-none`}/>
+                  </Field>
+                  <Field label="Nomor telepon" hint="Diambil dari akun terdaftar">
+                    <TextInput icon={Phone} value={user?.phone ?? ''} disabled readOnly />
+                  </Field>
+                </div>
+                <p className="rounded-xl bg-blue-50 border border-blue-200 p-3 text-[11px] leading-relaxed text-navy-600"><Lock size={13} className="inline mr-1"/> Foto KTP dan data identitas dienkripsi saat disimpan. Hanya admin berwenang yang dapat melihatnya untuk pemeriksaan manual.</p>
+              </>
+            )}
+            {!editId && step === 1 && (
+              <>
+                <div>
+                  <p className="font-heading font-bold text-base">Foto wajah pemilik</p>
+                  <p className="text-xs text-navy-500 mt-1 mb-4">Ambil foto wajah langsung dari kamera. Foto ini tidak diverifikasi otomatis; admin akan memeriksanya bersama foto KTP.</p>
+                  <CameraCapture label="Foto wajah pemilik" value={form.owner_face_doc} onChange={(v) => set('owner_face_doc', v)} />
+                  {e.owner_face_doc && <p className="text-xs text-danger mt-2">{e.owner_face_doc}</p>}
+                </div>
+                <p className="rounded-xl bg-blue-50 border border-blue-200 p-3 text-[11px] leading-relaxed text-navy-600"><Lock size={13} className="inline mr-1"/> Foto wajah bersifat privat dan hanya tersedia bagi admin pemeriksa.</p>
+              </>
+            )}
+
             {/* ═══ 1. Informasi usaha ═══ */}
-            {step === 0 && (
+            {step === 2 && (
               <>
                 <Field label="Nama usaha" htmlFor="f-name" required hint={`${form.name.length}/80 · tulis seperti di papan nama`} error={e.name}>
                   <TextInput id="f-name" icon={Store} value={form.name} onChange={(ev) => set('name', ev.target.value.slice(0, 80))} placeholder="cth. Warung Aceh Bang Ari" error={e.name} />
@@ -503,7 +567,7 @@ export default function BusinessRegister() {
             )}
 
             {/* ═══ 2. Alamat & lokasi ═══ */}
-            {step === 1 && (
+            {step === 3 && (
               <>
                 <div>
                   <div className="flex flex-wrap items-center gap-2 mb-2">
@@ -567,7 +631,7 @@ export default function BusinessRegister() {
             )}
 
             {/* ═══ 3. Kontak & jam buka ═══ */}
-            {step === 2 && (
+            {step === 4 && (
               <>
                 <Field label="Nomor WhatsApp / telepon usaha" htmlFor="f-phone" required hint="dipakai tombol Hubungi & WhatsApp" error={e.phone}>
                   <TextInput id="f-phone" icon={Phone} inputMode="tel" value={form.phone} onChange={(ev) => set('phone', ev.target.value.replace(/[^\d+\s-]/g, '').slice(0, 16))} placeholder="0857-7010-5855" error={e.phone} />
@@ -617,7 +681,7 @@ export default function BusinessRegister() {
             )}
 
             {/* ═══ 4. Foto ═══ */}
-            {step === 3 && (
+            {step === 5 && (
               <>
                 <div className="grid sm:grid-cols-2 gap-4">
                   <PhotoSlot label="Foto tampak depan" hint="papan nama/etalase terlihat" required value={form.photos.front} onChange={(v) => set('photos', { ...form.photos, front: v })} error={e.front} />
@@ -653,7 +717,7 @@ export default function BusinessRegister() {
             )}
 
             {/* ═══ 5. Detail tambahan ═══ */}
-            {step === 4 && (
+            {step === 6 && (
               <>
                 <Field label="Kisaran harga per orang" hint="opsional · tampil seperti “Rp25.000–50.000”" error={e.price}>
                   <div className="grid grid-cols-2 gap-3">
@@ -736,7 +800,7 @@ export default function BusinessRegister() {
             )}
 
             {/* ═══ 6. Tinjau ═══ */}
-            {step === 5 && record && (
+            {step === 7 && record && (
               <>
                 {/* pratinjau seperti panel detail di peta */}
                 <div className="border border-blue-200 rounded-2xl overflow-hidden">
@@ -767,7 +831,7 @@ export default function BusinessRegister() {
                   <section key={sec.title} className="border border-blue-200 rounded-2xl">
                     <div className="flex items-center justify-between px-4 py-2.5 border-b border-blue-100 bg-blue-50/60">
                       <p className="font-heading font-bold text-sm">{sec.title}</p>
-                      <button type="button" onClick={() => goTo(sec.n)} className="flex items-center gap-1 text-[11px] font-bold text-info hover:underline"><Pencil size={11} /> Ubah</button>
+                      <button type="button" onClick={() => goTo(sec.n + 2)} className="flex items-center gap-1 text-[11px] font-bold text-info hover:underline"><Pencil size={11} /> Ubah</button>
                     </div>
                     <dl className="px-4 py-2 text-sm">
                       {sec.rows.map(([k, v]) => (
