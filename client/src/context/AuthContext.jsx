@@ -53,7 +53,7 @@ export function AuthProvider({ children }) {
   };
 
   // pendaftaran publik selalu membuat akun pelaku usaha; role ditentukan server
-  const register = async (name, phone, password, email, accountType = 'pelaku') => {
+  const register = async (name, phone, password, email, accountType = 'konsumen') => {
     const { data } = await axios.post('/api/auth/register', { name, phone, email, password, account_type: accountType });
     // Pendaftaran belum membuat sesi. JWT hanya disimpan setelah kode email diterima server.
     return data;
