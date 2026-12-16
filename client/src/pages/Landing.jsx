@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { motion, useScroll, useTransform, AnimatePresence, useMotionValueEvent } from 'motion/react';
 import {
   MapPin, Search, Store, ArrowRight, Star, BadgeCheck, Clock,
-  Phone, ChevronRight, Wallet, MousePointer2, Bell,
+  Phone, ChevronRight, Wallet, MousePointer2, Bell, Tag, Info,
   ChefHat, CupSoda, Wheat, Hammer, Scissors, WashingMachine, Cookie, Shirt,
   Leaf, Flame, Citrus, X, LayoutGrid, LogOut, Sparkles, Menu, UserRound,
 } from 'lucide-react';
