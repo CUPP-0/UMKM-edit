@@ -189,10 +189,10 @@ export default function ConsumerDashboard() {
                           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-yellow-100 text-yellow-700"><Store size={18}/></span>
                           <span className="min-w-0 flex-1"><span className="block text-sm font-bold">Daftarkan Usaha</span><span className="mt-0.5 block text-xs text-navy-500">Daftarkan usaha setelah masuk ke akun PesanLokal.</span></span><ChevronRight size={17} className="text-navy-400"/>
                         </Link>
-                        <button type="button" onClick={()=>navigate('/akun?tab=notifications')} className="flex items-center gap-3 rounded-2xl border border-blue-100 px-4 py-3.5 text-left transition-colors hover:border-blue-300 hover:bg-blue-50">
+                        <div className="flex items-center gap-3 rounded-2xl border border-blue-100 px-4 py-3.5">
                           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-navy-700"><ShieldCheck size={18}/></span>
-                          <span className="min-w-0 flex-1"><span className="block text-sm font-bold">Keamanan akun</span><span className="mt-0.5 block text-xs text-navy-500">Email dan kata sandi akunmu terlindungi.</span></span><ChevronRight size={17} className="text-navy-400"/>
-                        </button>
+                          <span className="min-w-0 flex-1"><span className="block text-sm font-bold">Keamanan akun</span><span className="mt-0.5 block text-xs text-navy-500">Kelola kata sandi melalui menu profil.</span></span>
+                        </div>
                       </div>
                     </div>
                   </>
