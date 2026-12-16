@@ -3,9 +3,11 @@ import { pool } from './db.js';
 import { app } from './app.js';
 import { startAdminDigestScheduler } from './services/admin-digest.js';
 import { ensureAdmin } from './services/adminAccount.js';
+import { validateOwnerDataKey } from './services/privateOwnerData.js';
 
 try {
   jwtSecret();
+  validateOwnerDataKey();
   await pool.query('SELECT email, email_verified_at, token_version FROM users LIMIT 0');
   await pool.query('SELECT id FROM platform_settings LIMIT 0');
   // admin dari ADMIN_* dibuat otomatis saat server menyala agar bisa langsung masuk tanpa langkah seeder terpisah
