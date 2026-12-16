@@ -186,16 +186,15 @@ export default function BusinessRegister() {
       .catch(() => {});
   }, [editId]);
 
-  // draf otomatis agar isian tidak hilang saat halaman tertutup
+  // draf otomatis; dokumen dan identitas pribadi tidak pernah disimpan di localStorage
   useEffect(() => {
     if (editId || done) return undefined;
     const t = setTimeout(() => {
+      const safeForm = { ...form, owner_id_doc: null, owner_face_doc: null, owner_nik: '', owner_birth_date: '', owner_address: '' };
       try {
-        localStorage.setItem(draftKey, JSON.stringify({ form: { ...form, owner_id_doc: null, owner_face_doc: null, owner_nik: '', owner_birth_date: '', owner_address: '' }, at: Date.now() }));
+        localStorage.setItem(draftKey, JSON.stringify({ form: safeForm, at: Date.now() }));
       } catch {
-        localStorage.setItem(draftKey, JSON.stringify({ form: { ...form, photos: emptyForm().photos, owner_id_doc: null, owner_face_doc: null, owner_nik: '', owner_birth_date: '', owner_address: '' }, at: Date.now() }));
-      } catch {
-        localStorage.setItem(draftKey, JSON.stringify({ form: { ...form, photos: emptyForm().photos, owner_id_doc: null, owner_face_doc: null, owner_nik: '', owner_birth_date: '', owner_address: '' }, at: Date.now() }));
+        localStorage.setItem(draftKey, JSON.stringify({ form: { ...safeForm, photos: emptyForm().photos }, at: Date.now() }));
       }
     }, 600);
     return () => clearTimeout(t);
