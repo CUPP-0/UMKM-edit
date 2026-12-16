@@ -45,7 +45,7 @@ export default function CameraCapture({ label, value, onChange, initialFacing = 
   if (value) return <div className="space-y-3">
     <div className="relative overflow-hidden rounded-2xl border border-blue-200 bg-blue-50">
       <img src={value} alt={label} className="w-full max-h-80 object-contain" />
-      <span className="absolute top-2 left-2 rounded-lg bg-navy-800/90 px-2.5 py-1 text-[10px] font-bold text-white">Foto tersimpan untuk admin</span>
+      <span className="absolute top-2 left-2 rounded-lg bg-navy-800/90 px-2.5 py-1 text-[10px] font-bold text-white">Foto siap dikirim untuk pemeriksaan admin</span>
     </div>
     <button type="button" onClick={() => onChange(null)} className="inline-flex items-center gap-2 rounded-xl border border-blue-200 px-4 py-2.5 text-xs font-bold text-navy-700"><RefreshCw size={14}/> Ambil ulang foto</button>
   </div>;
