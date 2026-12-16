@@ -104,7 +104,10 @@ export default function ConsumerDashboard() {
       <main className="mx-auto max-w-6xl px-4 py-7 sm:px-6 sm:py-10">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
           <div><Link to="/" className="mb-3 inline-flex items-center gap-1 text-xs font-semibold text-navy-500"><ArrowLeft size={13}/> Beranda</Link><p className="text-xs font-bold uppercase tracking-[.18em] text-navy-500">Ruang konsumen</p><h1 className="mt-1 font-heading text-3xl font-extrabold">Halo, {user?.name?.split(' ')[0] || 'Teman Lokal'}!</h1><p className="mt-1 text-sm text-navy-500">Simpan tempat pilihanmu dan ikuti kabar terbaru dari usaha lokal.</p></div>
-          <button type="button" onClick={signOut} className="inline-flex items-center gap-2 rounded-xl border border-blue-200 bg-white px-3 py-2 text-xs font-bold text-navy-700 hover:bg-blue-50"><LogOut size={14}/> Keluar</button>
+          <div className="flex items-center gap-2">
+            <Link to="/daftar-usaha" className="inline-flex items-center gap-2 rounded-xl bg-yellow-500 px-3 py-2 text-xs font-bold text-navy-900 hover:bg-yellow-400"><Store size={14}/> Daftarkan Usaha</Link>
+            <button type="button" onClick={signOut} className="inline-flex items-center gap-2 rounded-xl border border-blue-200 bg-white px-3 py-2 text-xs font-bold text-navy-700 hover:bg-blue-50"><LogOut size={14}/> Keluar</button>
+          </div>
         </div>
         <div className="grid gap-5 lg:grid-cols-[230px_minmax(0,1fr)]">
           <nav className="flex gap-2 overflow-x-auto rounded-2xl border border-blue-200 bg-white p-2 lg:block lg:h-fit lg:space-y-1">
