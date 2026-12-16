@@ -23,7 +23,7 @@ router.get('/reviews', async (req, res) => {
     `SELECT r.id, r.business_id, r.rating, r.comment, r.created_at,
        b.name AS business_name, b.photo_url
      FROM reviews r JOIN businesses b ON b.id = r.business_id
-     WHERE r.user_id = $1 AND r.moderation_status = 'published'
+     WHERE r.user_id = $1
      ORDER BY r.created_at DESC LIMIT 100`,
     [req.user.id]
   );
