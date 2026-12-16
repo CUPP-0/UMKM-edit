@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { LogOut, LayoutGrid, Store, MapPin, ShieldCheck, Phone, ChevronRight, LockKeyhole, X } from 'lucide-react';
 import { useAuth, useBusinessStatus } from '../context/AuthContext.jsx';
 
-const ROLE_LABEL = (u) => (u.role === 'admin' ? 'Administrator' : 'Pelaku Usaha');
+const ROLE_LABEL = (u) => (u.role === 'admin' ? 'Administrator' : u.account_type === 'konsumen' ? 'Konsumen' : 'Pelaku Usaha');
 
 const initials = (name = '?') => name.replace(/\(.*?\)/g, '').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase() || '?';
 
@@ -54,12 +54,17 @@ export default function ProfileMenu({ className = '', logoutTo = '/' }) {
       { to: '/admin', icon: LayoutGrid, label: 'Dashboard Admin' },
       { to: '/admin/peta', icon: ShieldCheck, label: 'Peta Komando' },
     ]
-    : [
-      { to: '/explore', icon: MapPin, label: 'Peta Usaha' },
-      hasBusiness
-        ? { to: '/dashboard', icon: LayoutGrid, label: 'Dashboard' }
-        : { to: '/daftar-usaha', icon: Store, label: 'Daftar Usaha' },
-    ];
+    : user.account_type === 'konsumen'
+      ? [
+        { to: '/explore', icon: MapPin, label: 'Peta Usaha' },
+        { to: '/akun', icon: LayoutGrid, label: 'Akun Konsumen' },
+      ]
+      : [
+        { to: '/explore', icon: MapPin, label: 'Peta Usaha' },
+        hasBusiness
+          ? { to: '/dashboard', icon: LayoutGrid, label: 'Dashboard' }
+          : { to: '/daftar-usaha', icon: Store, label: 'Daftar Usaha' },
+      ];
 
   const doLogout = () => {
     setOpen(false);
@@ -157,7 +162,7 @@ export default function ProfileMenu({ className = '', logoutTo = '/' }) {
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-navy-800"><LockKeyhole size={20} /></span>
                 <div className="min-w-0 flex-1">
                   <h2 id="change-password-title" className="font-heading text-lg font-extrabold">Ganti Password</h2>
-                  <p className="mt-1 text-xs leading-relaxed text-navy-500">Perbarui keamanan akun {user.role === 'admin' ? 'admin' : 'pelaku usaha'} kamu.</p>
+                  <p className="mt-1 text-xs leading-relaxed text-navy-500">Perbarui keamanan akun {user.role === 'admin' ? 'admin' : user.account_type === 'konsumen' ? 'konsumen' : 'pelaku usaha'} kamu.</p>
                 </div>
                 <button type="button" onClick={() => setPasswordOpen(false)} className="rounded-lg p-1.5 text-navy-500 hover:bg-blue-50" aria-label="Tutup"><X size={18} /></button>
               </div>
