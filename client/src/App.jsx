@@ -57,7 +57,7 @@ export default function App() {
           <Route path="/akun" element={<Protected><ConsumerDashboard /></Protected>} />
           <Route path="/dashboard" element={<Protected owner><BusinessDashboard /></Protected>} />
           <Route path="/usaha" element={<Protected owner><PelakuHome /></Protected>} />
-          <Route path="/daftar-usaha" element={<Protected owner verified><BusinessRegister /></Protected>} />
+          <Route path="/daftar-usaha" element={<Protected verified><BusinessRegister /></Protected>} />
           <Route path="/admin" element={<Protected admin><AdminDashboard /></Protected>} />
           <Route path="/admin/peta" element={<Protected admin><AdminCommand /></Protected>} />
           <Route path="*" element={<NotFound />} />
