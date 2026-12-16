@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import { Camera, RefreshCw, RotateCcw, Loader2, AlertCircle } from 'lucide-react';
 import { compressImage } from '../lib/businessForm.js';
 
-export default function CameraCapture({ label, value, onChange }) {
+export default function CameraCapture({ label, value, onChange, initialFacing = 'environment' }) {
   const videoRef = useRef(null);
   const streamRef = useRef(null);
-  const [facing, setFacing] = useState('environment');
+  const [facing, setFacing] = useState(initialFacing);
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState('');
 
