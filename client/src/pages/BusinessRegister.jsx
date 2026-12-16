@@ -150,7 +150,7 @@ export default function BusinessRegister() {
     if (editId) return emptyForm();
     try {
       const d = JSON.parse(localStorage.getItem(draftKey) ?? 'null');
-      return d ? { ...emptyForm(), ...d.form, owner_id_doc: null, owner_face_doc: null, owner_face_doc: null } : { ...emptyForm(), owner_name: user?.name ?? '', owner_nik: '', owner_birth_date: '', owner_address: '', owner_id_doc: null, owner_face_doc: null };
+      return d ? { ...emptyForm(), ...d.form, owner_id_doc: null, owner_face_doc: null } : { ...emptyForm(), owner_name: user?.name ?? '', owner_nik: '', owner_birth_date: '', owner_address: '', owner_id_doc: null, owner_face_doc: null };
     } catch {
       return emptyForm();
     }
@@ -193,7 +193,7 @@ export default function BusinessRegister() {
       try {
         localStorage.setItem(draftKey, JSON.stringify({ form: { ...form, owner_id_doc: null, owner_face_doc: null }, at: Date.now() }));
       } catch {
-        localStorage.setItem(draftKey, JSON.stringify({ form: { ...form, photos: emptyForm().photos, owner_id_doc: null, owner_face_doc: null, owner_face_doc: null }, at: Date.now() }));
+        localStorage.setItem(draftKey, JSON.stringify({ form: { ...form, photos: emptyForm().photos, owner_id_doc: null, owner_face_doc: null }, at: Date.now() }));
       }
     }, 600);
     return () => clearTimeout(t);
@@ -217,7 +217,7 @@ export default function BusinessRegister() {
     if (!editId && step === 0) {
       const e = {};
       if (!form.owner_id_doc) e.owner_id_doc = 'Ambil foto KTP terlebih dahulu.';
-      if (!/^\\d{16}$/.test(form.owner_nik)) e.owner_nik = 'NIK harus terdiri dari 16 digit.';
+      if (!/^\d{16}$/.test(form.owner_nik)) e.owner_nik = 'NIK harus terdiri dari 16 digit.';
       if (!form.owner_birth_date) e.owner_birth_date = 'Tanggal lahir wajib diisi.';
       if (form.owner_birth_date && new Date(form.owner_birth_date) >= new Date()) e.owner_birth_date = 'Tanggal lahir tidak valid.';
       if (form.owner_address.trim().length < 8) e.owner_address = 'Alamat pemilik minimal 8 karakter.';
@@ -305,7 +305,7 @@ export default function BusinessRegister() {
   const record = useMemo(() => (form.latitude != null && form.name ? toRecord(form) : null), [form]);
 
   const submit = async () => {
-    if (!editId && (!form.owner_id_doc || !form.owner_face_doc || !/^\\d{16}$/.test(form.owner_nik) || !form.owner_birth_date || form.owner_address.trim().length < 8)) {
+    if (!editId && (!form.owner_id_doc || !form.owner_face_doc || !/^\d{16}$/.test(form.owner_nik) || !form.owner_birth_date || form.owner_address.trim().length < 8)) {
       setStep(0); setSubmitError('Lengkapi identitas pemilik dan foto KTP serta wajah terlebih dahulu.'); return;
     }
     for (let i = 0; i < 5; i += 1) {
@@ -315,7 +315,7 @@ export default function BusinessRegister() {
     if (!agree) return setSubmitError('Centang pernyataan kebenaran data terlebih dahulu.');
     setSubmitError('');
     setLoading(true);
-    const rec = { ...toRecord(form), owner_nik: form.owner_nik, owner_birth_date: form.owner_birth_date, owner_address: form.owner_address, owner_face_doc: form.owner_face_doc };
+    const rec = { ...toRecord(form), ...(editId ? {} : { owner_nik: form.owner_nik, owner_birth_date: form.owner_birth_date, owner_address: form.owner_address, owner_face_doc: form.owner_face_doc }) };
     const token = localStorage.getItem('pl_token');
     try {
       if (!token) throw new Error('Sesi berakhir. Masuk ulang sebelum mengirim.');
@@ -710,8 +710,7 @@ export default function BusinessRegister() {
                     <p className="text-[11px] text-navy-700 leading-relaxed">Foto KTP <b>hanya dilihat admin</b> untuk memastikan pemilik usaha asli, tidak pernah ditampilkan ke konsumen. Opsional, tetapi mempercepat verifikasi.</p>
                   </div>
                   <div className="sm:w-1/2">
-                    <PhotoSlot label="Foto KTP pemilik" hint="opsional" private value={form.owner_id_doc} onChange={(v) => set('owner_id_doc', v)} />
-                  </div>
+                    </div>
                 </div>
               </>
             )}
@@ -825,7 +824,7 @@ export default function BusinessRegister() {
                   { n: 0, title: 'Informasi Usaha', rows: [['Nama', record.name], ['Kategori', `${labelOf(CATEGORY_OPTIONS.map((c) => [c.key, c.label]), record.category)} · ${record.subcategory}`], ['Deskripsi', record.description], ['Berdiri', record.established_year]] },
                   { n: 1, title: 'Alamat & Lokasi', rows: [['Alamat', record.address], ['Patokan', record.address_detail.landmark], ['Koordinat', `${record.latitude}, ${record.longitude}`]] },
                   { n: 2, title: 'Kontak & Jam Buka', rows: [['Telepon/WA', record.phone], ['Situs web', record.website], ['Instagram', record.instagram], ['Jam buka', DAYS.map((d) => `${d.label.slice(0, 3)} ${record.open_hours[d.key]}`).join(' · ')]] },
-                  { n: 3, title: 'Foto', rows: [['Tampak depan', record.photos.front ? '✓ terlampir' : null], ['Kondisi tempat', record.photos.interior ? '✓ terlampir' : null], ['Produk', record.photos.products.length ? `${record.photos.products.length} foto` : null], ['KTP (admin)', record.owner_id_doc ? '✓ terlampir' : null]] },
+                  { n: 3, title: 'Foto', rows: [['Tampak depan', record.photos.front ? '✓ terlampir' : null], ['Kondisi tempat', record.photos.interior ? '✓ terlampir' : null], ['Produk', record.photos.products.length ? `${record.photos.products.length} foto` : null], ['KTP (admin)', record.owner_id_doc ? '✓ terlampir' : null], ['Foto wajah (admin)', record.owner_face_doc ? '✓ terlampir' : null]] },
                   { n: 4, title: 'Detail Tambahan', rows: [['Pembayaran', record.payments.map((k) => labelOf(PAYMENT_OPTIONS, k)).join(', ')], ['Fasilitas', record.amenities.map((k) => labelOf(AMENITY_OPTIONS, k)).join(', ')], ['Menu', record.menu.length ? `${record.menu.length} item` : null]] },
                 ].map((sec) => (
                   <section key={sec.title} className="border border-blue-200 rounded-2xl">
