@@ -90,6 +90,8 @@ export function parseBusiness(body = {}, { strict = true } = {}) {
     photos = { front: image(p.front), interior: image(p.interior), products: (Array.isArray(p.products) ? p.products : []).slice(0, 3).map(image).filter(Boolean) };
     owner_id_doc = image(body.owner_id_doc);
     owner_face_doc = image(body.owner_face_doc);
+    if (owner_id_doc && !IMAGE_RE.test(owner_id_doc)) errors.push('Foto KTP harus diambil langsung dari kamera.');
+    if (owner_face_doc && !IMAGE_RE.test(owner_face_doc)) errors.push('Foto wajah harus diambil langsung dari kamera.');
   } catch (err) {
     errors.push(err.message);
   }
