@@ -34,7 +34,11 @@ export default function CameraCapture({ label, value, onChange, initialFacing = 
     canvas.height = Math.round(video.videoHeight * scale);
     canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
     const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.82));
-    if (blob) onChange(await compressImage(blob));
+    if (blob) {
+      onChange(await compressImage(blob));
+      streamRef.current?.getTracks().forEach(track => track.stop());
+      streamRef.current = null;
+    }
   };
 
   if (value) return <div className="space-y-3">
