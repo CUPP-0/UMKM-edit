@@ -13,8 +13,9 @@ export default function CameraCapture({ label, value, onChange, initialFacing = 
     let active = true;
     setBusy(true);
     setError('');
-    navigator.mediaDevices?.getUserMedia({ video: { facingMode: { ideal: facing }, width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false })
-      .then(stream => {
+    const request = navigator.mediaDevices?.getUserMedia({ video: { facingMode: { ideal: facing }, width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false });
+    if (!request) { setBusy(false); setError('Browser tidak menyediakan akses kamera. Buka halaman melalui HTTPS atau browser yang mendukung kamera.'); return undefined; }
+    request.then(stream => {
         if (!active) { stream.getTracks().forEach(track => track.stop()); return; }
         streamRef.current = stream;
         if (videoRef.current) { videoRef.current.srcObject = stream; videoRef.current.play().catch(() => {}); }
