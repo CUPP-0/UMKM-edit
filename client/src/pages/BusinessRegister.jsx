@@ -243,7 +243,7 @@ export default function BusinessRegister() {
 
   const resetDraft = () => {
     localStorage.removeItem(draftKey);
-    setForm(emptyForm());
+    setForm({ ...emptyForm(), phone: user?.phone ?? '', owner_name: user?.name ?? '' });
     setRestored(false);
     goTo(0);
   };
