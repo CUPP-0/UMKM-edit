@@ -133,6 +133,18 @@ export const reports = pgTable('reports', {
   index('idx_reports_business_status').on(t.business_id, t.status),
 ]).enableRLS();
 
+export const consumerBusinessVisits = pgTable('consumer_business_visits', {
+  user_id: integer('user_id').notNull(),
+  business_id: integer('business_id').notNull(),
+  last_visited: time('last_visited').notNull().defaultNow(),
+  visit_count: integer('visit_count').notNull().default(1),
+}, t => [
+  foreignKey({ name: 'consumer_business_visits_user_id_fkey', columns: [t.user_id], foreignColumns: [users.id] }).onDelete('cascade'),
+  foreignKey({ name: 'consumer_business_visits_business_id_fkey', columns: [t.business_id], foreignColumns: [businesses.id] }).onDelete('cascade'),
+  primaryKey({ name: 'consumer_business_visits_pkey', columns: [t.user_id, t.business_id] }),
+  index('idx_consumer_business_visits_recent').on(t.user_id, t.last_visited),
+]).enableRLS();
+
 export const businessMetrics = pgTable('business_metrics', {
   business_id: integer('business_id').notNull(),
   day: date('day').notNull().default(sql`CURRENT_DATE`),
