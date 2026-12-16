@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
-import { MapPin, Search, X, UserRound, Mail, Phone, ShieldCheck, Pencil, Save, Loader2, Store, ChevronRight, LayoutGrid } from 'lucide-react';
+import { MapPin, Search, X, UserRound, Mail, Phone, ShieldCheck, Pencil, Save, Loader2, Store, ChevronRight } from 'lucide-react';
 import ProfileMenu, { Avatar } from '../components/ProfileMenu.jsx';
 import { useAuth, authHeader } from '../context/AuthContext.jsx';
 
