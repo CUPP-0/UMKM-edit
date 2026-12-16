@@ -3,7 +3,7 @@ import axios from 'axios';
 
 const AuthContext = createContext(null);
 
-const personaOf = (u) => (u.role === 'admin' ? 'admin' : 'pelaku');
+const personaOf = (u) => (u.role === 'admin' ? 'admin' : u.account_type === 'konsumen' ? 'konsumen' : 'pelaku');
 
 // sesi hanya sah bila ada token dari server; sisa sesi lama tanpa token (mis. akun demo) dibuang
 function storedUser() {
@@ -53,8 +53,8 @@ export function AuthProvider({ children }) {
   };
 
   // pendaftaran publik selalu membuat akun pelaku usaha; role ditentukan server
-  const register = async (name, phone, password, email) => {
-    const { data } = await axios.post('/api/auth/register', { name, phone, email, password });
+  const register = async (name, phone, password, email, accountType = 'pelaku') => {
+    const { data } = await axios.post('/api/auth/register', { name, phone, email, password, account_type: accountType });
     // Pendaftaran belum membuat sesi. JWT hanya disimpan setelah kode email diterima server.
     return data;
   };
