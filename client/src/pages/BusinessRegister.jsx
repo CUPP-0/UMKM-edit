@@ -150,7 +150,7 @@ export default function BusinessRegister() {
     if (editId) return emptyForm();
     try {
       const d = JSON.parse(localStorage.getItem(draftKey) ?? 'null');
-      return d ? { ...emptyForm(), ...d.form: { ...form, owner_id_doc: null, owner_face_doc: null, owner_nik: '', owner_birth_date: '', owner_address: '' } } : { ...emptyForm(), owner_name: user?.name ?? '', owner_nik: '', owner_birth_date: '', owner_address: '', owner_id_doc: null, owner_face_doc: null };
+      return d ? { ...emptyForm(), ...d.form, owner_id_doc: null, owner_face_doc: null, owner_nik: '', owner_birth_date: '', owner_address: '', phone: d.form?.phone || user?.phone || '' } : { ...emptyForm(), owner_name: user?.name ?? '', phone: user?.phone ?? '', owner_nik: '', owner_birth_date: '', owner_address: '', owner_id_doc: null, owner_face_doc: null };
     } catch {
       return emptyForm();
     }
@@ -193,7 +193,7 @@ export default function BusinessRegister() {
       try {
         localStorage.setItem(draftKey, JSON.stringify({ form: { ...form, owner_id_doc: null, owner_face_doc: null }, at: Date.now() }));
       } catch {
-        localStorage.setItem(draftKey, JSON.stringify({ form: { ...form: { ...form, photos: emptyForm().photos, owner_id_doc: null, owner_face_doc: null, owner_nik: '', owner_birth_date: '', owner_address: '' } }, at: Date.now() }));
+        localStorage.setItem(draftKey, JSON.stringify({ form: { ...form, photos: emptyForm().photos, owner_id_doc: null, owner_face_doc: null, owner_nik: '', owner_birth_date: '', owner_address: '' }, at: Date.now() }));
       }
     }, 600);
     return () => clearTimeout(t);
@@ -703,14 +703,6 @@ export default function BusinessRegister() {
                       />
                     ))}
                   </div>
-                </div>
-                <div className="border-t border-blue-100 pt-5">
-                  <div className="flex items-start gap-2.5 bg-blue-50 border border-blue-200 rounded-xl p-3 mb-3">
-                    <Lock size={15} className="text-navy-600 shrink-0 mt-0.5" />
-                    <p className="text-[11px] text-navy-700 leading-relaxed">Foto KTP <b>hanya dilihat admin</b> untuk memastikan pemilik usaha asli, tidak pernah ditampilkan ke konsumen. Opsional, tetapi mempercepat verifikasi.</p>
-                  </div>
-                  <div className="sm:w-1/2">
-                    </div>
                 </div>
               </>
             )}
