@@ -374,8 +374,8 @@ export default function Landing() {
               </>
             )}
             {user && user.role !== 'admin' && user.email_verified && (
-              <MotionLink to={hasBusiness ? "/dashboard" : "/daftar-usaha"} whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.95 }} aria-label={hasBusiness ? "Dashboard Usaha" : "Daftarkan Usaha"} className="flex items-center gap-1.5 bg-yellow-500 hover:bg-yellow-400 text-navy-800 text-sm font-heading font-bold px-3 sm:px-5 py-2.5 rounded-full transition-colors">
-                {hasBusiness ? <LayoutGrid size={15} /> : <Store size={15} />} <span className="hidden sm:inline">{hasBusiness ? "Dashboard Usaha" : "Daftarkan Usaha"}</span>
+              <MotionLink to={user.account_type === 'konsumen' ? "/akun" : hasBusiness ? "/dashboard" : "/daftar-usaha"} whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.95 }} aria-label={user.account_type === 'konsumen' ? "Akun Konsumen" : hasBusiness ? "Dashboard Usaha" : "Daftarkan Usaha"} className="flex items-center gap-1.5 bg-yellow-500 hover:bg-yellow-400 text-navy-800 text-sm font-heading font-bold px-3 sm:px-5 py-2.5 rounded-full transition-colors">
+                {user.account_type === 'konsumen' ? <UserRound size={15} /> : hasBusiness ? <LayoutGrid size={15} /> : <Store size={15} />} <span className="hidden sm:inline">{user.account_type === 'konsumen' ? "Akun Konsumen" : hasBusiness ? "Dashboard Usaha" : "Daftarkan Usaha"}</span>
               </MotionLink>
             )}
             {user && user.role === 'admin' && (
@@ -406,7 +406,7 @@ export default function Landing() {
                     >
                       <div className="px-4 py-3.5 bg-blue-50 border-b border-blue-200">
                         <p className="text-sm font-heading font-bold truncate">{user.name}</p>
-                        <p className="text-[11px] text-navy-500 capitalize">{user.role === 'admin' ? 'Administrator' : 'Pelaku Usaha'}</p>
+                        <p className="text-[11px] text-navy-500 capitalize">{user.role === 'admin' ? 'Administrator' : user.account_type === 'konsumen' ? 'Konsumen' : 'Pelaku Usaha'}</p>
                       </div>
                       <div className="p-1.5 text-sm font-semibold">
                         {user.role === 'admin' ? (
@@ -415,12 +415,17 @@ export default function Landing() {
                           </Link>
                         ) : (
                           <>
-                            {hasBusiness && (
+                            {user.account_type === 'konsumen' && (
+                              <Link to="/akun" className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-blue-50 transition-colors">
+                                <UserRound size={15} className="text-navy-500" /> Akun Konsumen
+                              </Link>
+                            )}
+                            {user.account_type !== 'konsumen' && hasBusiness && (
                               <Link to="/dashboard" className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-blue-50 transition-colors">
                                 <LayoutGrid size={15} className="text-navy-500" /> Dashboard Usaha
                               </Link>
                             )}
-                            {user.email_verified && !hasBusiness && (
+                            {user.account_type !== 'konsumen' && user.email_verified && !hasBusiness && (
                               <Link to="/daftar-usaha" className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-blue-50 transition-colors">
                                 <Store size={15} className="text-navy-500" /> Daftarkan Usaha
                               </Link>
