@@ -4,6 +4,7 @@ import { validateId } from '../middlewares/id.middleware.js';
 import { requireAuth, requireAdmin } from '../middlewares/auth.middleware.js';
 import { getSettings, lockSettings, patchSettings, refreshAutoHidden, validateSettingsPatch } from '../services/settings.js';
 import { recordAdminActivity, transaction } from '../services/adminActivity.js';
+import { decryptOwnerData } from '../services/privateOwnerData.js';
 
 const router = Router();
 router.use(requireAuth, requireAdmin);
@@ -104,7 +105,7 @@ router.get('/businesses/pending', async (_req, res) => {
      FROM businesses b JOIN users u ON u.id = b.owner_id
      WHERE b.status = 'pending' ORDER BY b.created_at ASC`
   );
-  res.json(rows);
+  res.json(rows.map(row => ({ ...row, owner_id_doc: decryptOwnerData(row.owner_id_doc), owner_face_doc: decryptOwnerData(row.owner_face_doc), owner: { name: row.owner_name, phone: row.owner_phone, since: row.owner_since ?? null, businesses: row.owner_business_count ?? null, nik: decryptOwnerData(row.owner_nik), birth_date: decryptOwnerData(row.owner_birth_date), address: decryptOwnerData(row.owner_address) } })));
 });
 
 router.patch('/businesses/:id/status', async (req, res) => {
