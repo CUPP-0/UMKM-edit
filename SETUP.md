@@ -141,6 +141,7 @@ Konfigurasi proxy ini berlaku saat development. Browser tetap meminta `/api/...`
 
 ```powershell
 npm run db:push --prefix server
+npm run db:encrypt-owner-docs --prefix server
 npm run dev
 ```
 
