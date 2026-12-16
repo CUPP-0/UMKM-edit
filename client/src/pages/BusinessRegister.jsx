@@ -379,7 +379,7 @@ export default function BusinessRegister() {
                   <button
                     type="button"
                     onClick={() => i < step && goTo(i)}
-                    disabled={i > step}
+                    disabled={i > step || (editId && i < 2)}
                     aria-current={i === step ? 'step' : undefined}
                     className={`w-full flex items-start gap-3 text-left rounded-2xl px-2.5 py-2 transition-colors ${i === step ? 'bg-white/10' : i < step ? 'hover:bg-white/5' : 'opacity-55'}`}
                   >
@@ -459,7 +459,7 @@ export default function BusinessRegister() {
                 <button
                   type="button"
                   onClick={() => i < step && goTo(i)}
-                  disabled={i > step}
+                  disabled={i > step || (editId && i < 2)}
                   aria-current={i === step ? 'step' : undefined}
                   title={s.title}
                   className={`w-8 h-8 shrink-0 rounded-full flex items-center justify-center text-[11px] font-extrabold transition-colors ${
