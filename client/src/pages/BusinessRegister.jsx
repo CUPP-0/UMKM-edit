@@ -516,7 +516,7 @@ export default function BusinessRegister() {
                 <div>
                   <p className="font-heading font-bold text-base">Foto wajah pemilik</p>
                   <p className="text-xs text-navy-500 mt-1 mb-4">Ambil foto wajah langsung dari kamera. Foto ini tidak diverifikasi otomatis; admin akan memeriksanya bersama foto KTP.</p>
-                  <CameraCapture label="Foto wajah pemilik" value={form.owner_face_doc} onChange={(v) => set('owner_face_doc', v)} />
+                  <CameraCapture initialFacing="user" label="Foto wajah pemilik" value={form.owner_face_doc} onChange={(v) => set('owner_face_doc', v)} />
                   {e.owner_face_doc && <p className="text-xs text-danger mt-2">{e.owner_face_doc}</p>}
                 </div>
                 <p className="rounded-xl bg-blue-50 border border-blue-200 p-3 text-[11px] leading-relaxed text-navy-600"><Lock size={13} className="inline mr-1"/> Foto wajah bersifat privat dan hanya tersedia bagi admin pemeriksa.</p>
