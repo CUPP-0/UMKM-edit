@@ -839,7 +839,7 @@ export default function BusinessRegister() {
 
                 <label className="flex items-start gap-2.5 cursor-pointer select-none">
                   <input type="checkbox" checked={agree} onChange={(ev) => setAgree(ev.target.checked)} className="mt-0.5 w-4 h-4 accent-navy-800" />
-                  <span className="text-xs text-navy-600 leading-relaxed">Saya menyatakan data di atas benar, usaha ini milik saya/saya kelola, dan siap ditinjau admin sesuai <span className="font-bold text-navy-800">Syarat & Ketentuan</span>.</span>
+                  <span className="text-xs text-navy-600 leading-relaxed">Saya menyatakan data benar dan menyetujui penyimpanan terenkripsi foto KTP, foto wajah, NIK, tanggal lahir, serta alamat untuk pemeriksaan manual oleh admin sesuai <span className="font-bold text-navy-800">Kebijakan Privasi</span>.</span>
                 </label>
                 <p className="flex items-center gap-1.5 text-[11px] text-navy-500"><User size={12} /> Diajukan sebagai <b className="text-navy-700">{user?.name}</b></p>
                 {submitError && <p role="alert" className="flex items-center gap-1.5 text-xs font-semibold text-danger bg-danger/10 rounded-lg px-3 py-2"><CircleAlert size={13} /> {submitError}</p>}
