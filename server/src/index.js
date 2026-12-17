@@ -5,9 +5,42 @@ import { startAdminDigestScheduler } from './services/admin-digest.js';
 import { ensureAdmin } from './services/adminAccount.js';
 import { validateOwnerDataKey } from './services/privateOwnerData.js';
 
+function describeDatabaseError(error) {
+  const code = String(error?.code ?? '');
+  if (code === 'ECONNREFUSED') {
+    return 'Database PostgreSQL tidak terhubung: koneksi ditolak. Pastikan service database aktif dan host/port di DATABASE_URL benar.';
+  }
+  if (code === 'ENOTFOUND' || code === 'EAI_AGAIN') {
+    return 'Database PostgreSQL tidak ditemukan: hostname di DATABASE_URL tidak bisa di-resolve. Periksa host database dan koneksi internet/DNS.';
+  }
+  if (code === 'ETIMEDOUT' || code === 'ECONNRESET') {
+    return 'Koneksi ke database PostgreSQL timeout atau terputus. Periksa jaringan, firewall, dan konfigurasi database.';
+  }
+  if (code === '28P01') {
+    return 'Autentikasi database PostgreSQL gagal. Periksa username dan password di DATABASE_URL.';
+  }
+  if (code === '3D000') {
+    return 'Database PostgreSQL tidak ditemukan. Periksa nama database di DATABASE_URL.';
+  }
+  if (code === '42P01' || code === '42703') {
+    return 'Koneksi database berhasil, tetapi skema/tabel belum sesuai. Jalankan npm run db:push.';
+  }
+  return `Database PostgreSQL gagal diakses${code ? ` (${code})` : ''}: ${error?.message ?? 'Kesalahan tidak diketahui'}`;
+}
+
+// Tangkap error koneksi yang terjadi setelah pool berhasil dibuat.
+pool.on('error', (error) => {
+  console.error('[DATABASE] Koneksi PostgreSQL bermasalah:', describeDatabaseError(error));
+});
+
 try {
   jwtSecret();
   validateOwnerDataKey();
+
+  console.log('[DATABASE] Memeriksa koneksi PostgreSQL...');
+  await pool.query('SELECT 1');
+  console.log('[DATABASE] Database PostgreSQL berhasil terhubung.');
+
   await pool.query('SELECT email, email_verified_at, token_version FROM users LIMIT 0');
   await pool.query('SELECT id FROM platform_settings LIMIT 0');
   // admin dari ADMIN_* dibuat otomatis saat server menyala agar bisa langsung masuk tanpa langkah seeder terpisah
@@ -23,10 +56,16 @@ try {
   const server = app.listen(port, () => console.log(`PesanLokal API siap di port ${port}`));
   server.on('close', stopDigest);
 } catch (error) {
-  console.error('PesanLokal API gagal dimulai:', ['42P01', '42703'].includes(error.code)
-    ? 'Skema belum tersedia. Jalankan npm run db:push.'
-    : error.code === '28P01' ? 'Password PostgreSQL di DATABASE_URL (server/.env) salah.'
-    : String(error.code ?? '').startsWith('ADMIN_SEED') ? error.message : error.code ?? error.message);
+  const code = String(error?.code ?? '');
+  const isDatabaseError = Boolean(code) && !code.startsWith('ADMIN_SEED');
+  console.error(
+    isDatabaseError
+      ? `[DATABASE] ${describeDatabaseError(error)}`
+      : 'PesanLokal API gagal dimulai:',
+    isDatabaseError ? '' : ['42P01', '42703'].includes(code)
+      ? 'Skema belum tersedia. Jalankan npm run db:push.'
+      : code.startsWith('ADMIN_SEED') ? error.message : code || error.message,
+  );
   process.exitCode = 1;
   await pool.end();
 }
