@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 const privacy = [
@@ -29,7 +29,27 @@ export function Policy({ isPrivacy = false }) {
 }
 
 export function CookieNotice() {
-  const [visible, show] = useState(() => !document.cookie.split('; ').some(c => c.startsWith('pl_cookie=')));
+  // Tampilkan setelah splash selesai agar banner tidak menumpuk di atas layar loading.
+  const [splashDone, setSplashDone] = useState(() => sessionStorage.getItem('pl_splash_seen') === '1');
+  const [visible, show] = useState(false);
+
+  useEffect(() => {
+    if (splashDone) return undefined;
+    const checkSplash = window.setInterval(() => {
+      if (sessionStorage.getItem('pl_splash_seen') === '1') {
+        setSplashDone(true);
+        window.clearInterval(checkSplash);
+      }
+    }, 100);
+    return () => window.clearInterval(checkSplash);
+  }, [splashDone]);
+
+  useEffect(() => {
+    if (splashDone) {
+      show(!document.cookie.split('; ').some(c => c.startsWith('pl_cookie=')));
+    }
+  }, [splashDone]);
+
   function choose(remember) {
     document.cookie = 'pl_cookie=' + (remember ? 'remember; Max-Age=15552000' : 'session') +
       '; Path=/; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
