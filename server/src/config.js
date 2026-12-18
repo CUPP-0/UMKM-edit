@@ -43,9 +43,10 @@ export function smtpConfig() {
   const secure = secureSetting ? secureSetting === 'true' : port === 465;
   const local = ['localhost', '127.0.0.1', '::1', '[::1]'].includes(host.toLowerCase());
   const user = process.env.SMTP_USER;
-  const pass = process.env.SMTP_PASS;
-  if (host.toLowerCase() === 'smtp-relay.brevo.com' && (!user?.trim() || !pass?.trim())) {
-    throw new Error('Isi SMTP_USER dengan login SMTP Brevo dan SMTP_PASS dengan SMTP key.');
+  const gmail = host.toLowerCase() === 'smtp.gmail.com';
+  const pass = gmail ? process.env.SMTP_PASS?.replace(/\s/g, '') : process.env.SMTP_PASS;
+  if (gmail && (!user?.trim() || !pass?.trim())) {
+    throw new Error('Isi SMTP_USER dengan alamat Gmail dan SMTP_PASS dengan Sandi Aplikasi Google.');
   }
   if (Boolean(user) !== Boolean(pass)) throw new Error('SMTP_USER dan SMTP_PASS harus diisi bersamaan.');
   return {

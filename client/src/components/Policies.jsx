@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 
 const privacy = [
-  ['Akun dan verifikasi', 'Kami menggunakan nama, email dan nomor HP untuk mengelola akun, mengirim OTP melalui Brevo dan membantu pemulihan akses. Jangan pernah membagikan OTP.'],
+  ['Akun dan verifikasi', 'Kami menggunakan nama, email dan nomor HP untuk mengelola akun, mengirim OTP melalui Gmail dan membantu pemulihan akses. Jangan pernah membagikan OTP.'],
   ['Usaha dan identitas', 'Alamat, pin, kontak, foto, menu dan harga usaha dapat dilihat publik setelah disetujui. KTP, foto wajah, NIK, tanggal lahir dan alamat pribadi disimpan terenkripsi untuk pemeriksaan admin. Jangan unggah dokumen pribadi sebagai foto produk.'],
   ['Lokasi dan ulasan', 'Pencarian alamat serta koordinat untuk pengisian alamat dikirim ke OpenStreetMap Nominatim. GPS memerlukan izin perangkat. Nama, nilai dan komentar ulasan dapat tampil publik. Email ulasan tidak ditampilkan kepada pengunjung.'],
   ['Penyimpanan di perangkat', 'PesanLokal menggunakan penyimpanan lokal untuk sesi, profil dan draf. Pilihan cookie berlaku selama sesi atau 180 hari jika kamu memilih untuk mengingatnya. Layanan peta pihak ketiga dapat menerima alamat IP saat peta dimuat.'],

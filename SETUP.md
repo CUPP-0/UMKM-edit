@@ -6,8 +6,8 @@ Panduan ini untuk menjalankan **repo yang sudah ada**, termasuk backend, fronten
 
 1. Pertahankan isi `server/.env`, terutama `JWT_SECRET` dan `OWNER_DATA_KEY`. Untuk instalasi baru, `npm run env:init` membuat keduanya. Jika kunci identitas lama hilang, pulihkan dari cadangan. Hanya jika belum pernah ada data terenkripsi, jalankan `node -p "require('crypto').randomBytes(32).toString('hex')"` dan simpan hasilnya sebagai `OWNER_DATA_KEY`.
 2. Pastikan URL migrasi dan aplikasi menunjuk database yang sama. Jalankan `npm run db:migrate --prefix server` sebelum memulai versi baru. Migrasi 0007 menambahkan waktu dan versi persetujuan akun. Akun lama tetap kosong sampai ada persetujuan.
-3. Buka Brevo → Settings → SMTP & API → SMTP. Salin Login ke `SMTP_USER` dan buat SMTP key untuk `SMTP_PASS`. Simpan di server saja. Gunakan host dan port pada contoh di bawah.
-4. Di Senders, Domains & Dedicated IPs, daftarkan pengirim, autentikasi domain milikmu melalui DNS dan gunakan alamat terverifikasi di `SMTP_FROM`. Jangan gunakan login relay sebagai alamat pengirim.
+3. Aktifkan [Verifikasi 2 Langkah](https://myaccount.google.com/signinoptions/two-step-verification) pada akun Gmail pengirim. Buat [Sandi Aplikasi](https://myaccount.google.com/apppasswords) bernama PesanLokal. Jika menu tidak tersedia, cek pembatasan akun Google.
+4. Di `server/.env`, ganti seluruh konfigurasi SMTP lama sesuai contoh Gmail di bawah. Gunakan alamat Gmail yang sama untuk `SMTP_USER` dan pengirim di `SMTP_FROM`. Ganti contoh `abcdefghijklmnop` dengan 16 karakter Sandi Aplikasi tanpa spasi. Rahasiakan sandi ini dan jangan gunakan password utama Gmail.
 5. Jalankan `npm run email:check --prefix server`, restart dengan `npm run dev`, lalu uji daftar, OTP dan lupa password di inbox yang bisa kamu buka. Admin yang sudah ada memakai password terakhir yang tersimpan. Mengubah ADMIN_PASSWORD di env tidak mereset akun.
 6. Sebelum rilis, lengkapi kebijakan privasi dengan kontak pengelola dan masa retensi aktual. Tinjau kapasitas penyedia geocoding jika trafik meningkat.
 
@@ -107,12 +107,12 @@ Referensi: [Supabase — koneksi PostgreSQL](https://supabase.com/docs/guides/da
 Di file **`server/.env` yang sama**, isi konfigurasi dari penyedia email/SMTP:
 
 ```dotenv
-SMTP_HOST=smtp-relay.brevo.com
+SMTP_HOST=smtp.gmail.com
 SMTP_PORT=587
 SMTP_SECURE=false
-SMTP_USER=login-smtp-dari-brevo
-SMTP_PASS=smtp-key-dari-brevo
-SMTP_FROM="PesanLokal <alamat-pengirim-yang-diizinkan@example.com>"
+SMTP_USER=akunpengirim@gmail.com
+SMTP_PASS=abcdefghijklmnop
+SMTP_FROM="PesanLokal <akunpengirim@gmail.com>"
 OTP_TTL_SECONDS=600
 OTP_RESEND_SECONDS=60
 OTP_MAX_ATTEMPTS=5
