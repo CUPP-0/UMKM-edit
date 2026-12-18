@@ -1,4 +1,4 @@
-CREATE TABLE "admin_activity" (
+CREATE TABLE IF NOT EXISTS "admin_activity" (
 	"id" serial PRIMARY KEY NOT NULL,
 	"actor_id" integer,
 	"action" varchar(60) NOT NULL,
@@ -9,7 +9,7 @@ CREATE TABLE "admin_activity" (
 );
 --> statement-breakpoint
 ALTER TABLE "admin_activity" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
-CREATE TABLE "admin_digest_deliveries" (
+CREATE TABLE IF NOT EXISTS "admin_digest_deliveries" (
 	"user_id" integer NOT NULL,
 	"day" date NOT NULL,
 	"delivered_at" timestamp with time zone DEFAULT now() NOT NULL,
@@ -17,7 +17,7 @@ CREATE TABLE "admin_digest_deliveries" (
 );
 --> statement-breakpoint
 ALTER TABLE "admin_digest_deliveries" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
-CREATE TABLE "admin_notification_reads" (
+CREATE TABLE IF NOT EXISTS "admin_notification_reads" (
 	"user_id" integer NOT NULL,
 	"event_key" varchar(80) NOT NULL,
 	"read_at" timestamp with time zone DEFAULT now() NOT NULL,
@@ -25,7 +25,7 @@ CREATE TABLE "admin_notification_reads" (
 );
 --> statement-breakpoint
 ALTER TABLE "admin_notification_reads" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
-CREATE TABLE "email_verifications" (
+CREATE TABLE IF NOT EXISTS "email_verifications" (
 	"user_id" integer PRIMARY KEY NOT NULL,
 	"email" varchar(254) NOT NULL,
 	"purpose" varchar(20) DEFAULT 'signup' NOT NULL,
@@ -39,7 +39,7 @@ CREATE TABLE "email_verifications" (
 );
 --> statement-breakpoint
 ALTER TABLE "email_verifications" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
-CREATE TABLE "platform_settings" (
+CREATE TABLE IF NOT EXISTS "platform_settings" (
 	"id" integer PRIMARY KEY DEFAULT 1 NOT NULL,
 	"data" jsonb DEFAULT '{}'::jsonb NOT NULL,
 	"updated_by" integer,
@@ -48,23 +48,44 @@ CREATE TABLE "platform_settings" (
 );
 --> statement-breakpoint
 ALTER TABLE "platform_settings" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
-ALTER TABLE "businesses" ADD COLUMN "auto_hidden" boolean DEFAULT false NOT NULL;--> statement-breakpoint
-ALTER TABLE "reviews" ADD COLUMN "moderation_status" varchar(20) DEFAULT 'published' NOT NULL;--> statement-breakpoint
-ALTER TABLE "reviews" ADD COLUMN "moderated_by" integer;--> statement-breakpoint
-ALTER TABLE "reviews" ADD COLUMN "moderated_at" timestamp with time zone;--> statement-breakpoint
-ALTER TABLE "reviews" ADD COLUMN "moderation_note" varchar(500);--> statement-breakpoint
-ALTER TABLE "users" ADD COLUMN "email" varchar(254);--> statement-breakpoint
-ALTER TABLE "users" ADD COLUMN "email_verified_at" timestamp with time zone;--> statement-breakpoint
-ALTER TABLE "users" ADD COLUMN "token_version" integer DEFAULT 0 NOT NULL;--> statement-breakpoint
-ALTER TABLE "admin_activity" ADD CONSTRAINT "admin_activity_actor_id_users_id_fk" FOREIGN KEY ("actor_id") REFERENCES "users"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "admin_digest_deliveries" ADD CONSTRAINT "admin_digest_deliveries_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "admin_notification_reads" ADD CONSTRAINT "admin_notification_reads_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "email_verifications" ADD CONSTRAINT "email_verifications_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "platform_settings" ADD CONSTRAINT "platform_settings_updated_by_users_id_fk" FOREIGN KEY ("updated_by") REFERENCES "users"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
-CREATE INDEX "idx_admin_activity_created" ON "admin_activity" USING btree ("created_at","id");--> statement-breakpoint
-ALTER TABLE "reviews" ADD CONSTRAINT "reviews_moderated_by_users_id_fk" FOREIGN KEY ("moderated_by") REFERENCES "users"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
-CREATE INDEX "idx_reviews_moderation_created" ON "reviews" USING btree ("moderation_status","created_at");--> statement-breakpoint
-ALTER TABLE "users" ADD CONSTRAINT "users_email_key" UNIQUE("email");--> statement-breakpoint
+ALTER TABLE "businesses" ADD COLUMN IF NOT EXISTS "auto_hidden" boolean DEFAULT false NOT NULL;--> statement-breakpoint
+ALTER TABLE "reviews" ADD COLUMN IF NOT EXISTS "moderation_status" varchar(20) DEFAULT 'published' NOT NULL;--> statement-breakpoint
+ALTER TABLE "reviews" ADD COLUMN IF NOT EXISTS "moderated_by" integer;--> statement-breakpoint
+ALTER TABLE "reviews" ADD COLUMN IF NOT EXISTS "moderated_at" timestamp with time zone;--> statement-breakpoint
+ALTER TABLE "reviews" ADD COLUMN IF NOT EXISTS "moderation_note" varchar(500);--> statement-breakpoint
+ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "email" varchar(254);--> statement-breakpoint
+ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "email_verified_at" timestamp with time zone;--> statement-breakpoint
+ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "token_version" integer DEFAULT 0 NOT NULL;--> statement-breakpoint
+DO $$ BEGIN
+  ALTER TABLE "admin_activity" ADD CONSTRAINT "admin_activity_actor_id_users_id_fk" FOREIGN KEY ("actor_id") REFERENCES "users"("id") ON DELETE set null ON UPDATE no action;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;--> statement-breakpoint
+DO $$ BEGIN
+  ALTER TABLE "admin_digest_deliveries" ADD CONSTRAINT "admin_digest_deliveries_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE cascade ON UPDATE no action;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;--> statement-breakpoint
+DO $$ BEGIN
+  ALTER TABLE "admin_notification_reads" ADD CONSTRAINT "admin_notification_reads_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE cascade ON UPDATE no action;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;--> statement-breakpoint
+DO $$ BEGIN
+  ALTER TABLE "email_verifications" ADD CONSTRAINT "email_verifications_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE cascade ON UPDATE no action;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;--> statement-breakpoint
+DO $$ BEGIN
+  ALTER TABLE "platform_settings" ADD CONSTRAINT "platform_settings_updated_by_users_id_fk" FOREIGN KEY ("updated_by") REFERENCES "users"("id") ON DELETE set null ON UPDATE no action;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "idx_admin_activity_created" ON "admin_activity" USING btree ("created_at","id");--> statement-breakpoint
+DO $$ BEGIN
+  ALTER TABLE "reviews" ADD CONSTRAINT "reviews_moderated_by_users_id_fk" FOREIGN KEY ("moderated_by") REFERENCES "users"("id") ON DELETE set null ON UPDATE no action;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "idx_reviews_moderation_created" ON "reviews" USING btree ("moderation_status","created_at");--> statement-breakpoint
+DO $$ BEGIN
+  ALTER TABLE "users" ADD CONSTRAINT "users_email_key" UNIQUE("email");
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;--> statement-breakpoint
 ALTER TABLE "reviews" ADD CONSTRAINT "reviews_moderation_status_check" CHECK ("reviews"."moderation_status" IN ('pending', 'published', 'rejected'));
 --> statement-breakpoint
 -- Match the baseline: only Express's PostgreSQL role may access these tables.
