@@ -387,7 +387,7 @@ export default function Landing() {
           ) : (
             <>
 <Link to="/" aria-current={!activeSection ? "location" : undefined} className="flex items-center shrink-0" aria-label="PesanLokal">
-            <img src="/pesanlokal-logo.webp" alt="PesanLokal" className="h-10 w-auto max-w-[230px] object-contain" />
+            <img src="/pesanlokal-logo.svg" alt="PesanLokal" className="h-10 w-auto max-w-[230px] object-contain" />
           </Link>
           <div className={`hidden lg:flex items-center gap-7 text-sm font-semibold mx-auto transition-colors ${!scrolled || navOnBlue ? 'text-navy-600' : 'text-blue-300'}`}>
             {NAV_LINKS.map((l) => (l.to
