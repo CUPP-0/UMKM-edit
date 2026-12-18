@@ -1,7 +1,8 @@
+import { users } from './db/schema.js';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
-import { query } from './db.js';
+import { db, query } from './db.js';
 import adminRoutes from './routes/admin.routes.js';
 import authRoutes from './routes/auth.routes.js';
 import businessRoutes from './routes/business.routes.js';
@@ -13,12 +14,18 @@ import consumerRoutes from './routes/consumer.routes.js';
 export const app = express();
 const origins = (process.env.CLIENT_ORIGIN ?? 'http://localhost:5173').split(',').map(origin => origin.trim());
 
+if (process.env.VERCEL === '1') {
+  app.set('trust proxy', 1);
+  // Express uses X-Forwarded-For at the Vercel edge.
+  app.use((req, _res, next) => { delete req.headers.forwarded; next(); });
+}
 app.disable('x-powered-by');
 app.use(helmet());
 app.use(cors({ origin: origins }));
 app.use(express.json({ limit: '18mb' }));
 
 app.get('/api/health', async (_req, res) => {
+  await db.select().from(users).limit(0);
   const { rows } = await query('SELECT NOW() AS time');
   res.json({ status: 'ok', dbTime: rows[0].time });
 });

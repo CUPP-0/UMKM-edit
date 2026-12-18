@@ -1,13 +1,7 @@
 {
+  "buildCommand": "node scripts/check-production.js",
   "functions": {
-    "api/index.js": {
-      "includeFiles": "certs/supabase-root-ca.crt"
-    }
+    "api/index.js": { "includeFiles": "certs/supabase-root-ca.crt" }
   },
-  "rewrites": [
-    {
-      "source": "/api/(.*)",
-      "destination": "/api"
-    }
-  ]
+  "rewrites": [{ "source": "/api/(.*)", "destination": "/api" }]
 }
