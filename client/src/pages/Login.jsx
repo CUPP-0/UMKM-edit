@@ -77,7 +77,7 @@ export default function Login() {
         return;
       }
       setStatus('idle');
-      setError(err.response?.data?.message
+      setError(err.response?.status === 401 ? 'Nomor HP, email, atau kata sandi tidak cocok. Coba email terdaftar atau pilih Lupa Password.' : err.response?.data?.message
         ?? (err.response ? 'Login gagal. Coba lagi.' : 'Server tidak dapat dihubungi. Periksa koneksi lalu coba lagi.'));
       shake();
     }

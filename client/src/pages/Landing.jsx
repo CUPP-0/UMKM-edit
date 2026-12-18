@@ -87,6 +87,25 @@ const hero = (delay = 0) => ({
 });
 
 export default function Landing() {
+  const [activeSection, setActiveSection] = useState('');
+  useEffect(() => {
+    const update = () => {
+      const current = NAV_LINKS.find(({ href }) => {
+        if (!href) return false;
+        const rect = document.querySelector(href)?.getBoundingClientRect();
+        const marker = Math.min(innerHeight * 0.35, 260);
+        return rect && rect.top <= marker && rect.bottom > marker;
+      });
+      setActiveSection(current?.href || '');
+    };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => {
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
+  }, []);
   const { user, logout } = useAuth();
   const { hasBusiness } = useBusinessStatus();
   useEffect(() => {
@@ -367,14 +386,14 @@ export default function Landing() {
             </form>
           ) : (
             <>
-<Link to="/" className="flex items-center gap-2 font-heading font-extrabold text-lg shrink-0">
+<Link to="/" aria-current={!activeSection ? "location" : undefined} className="flex items-center gap-2 font-heading font-extrabold text-lg shrink-0">
             <span className="bg-yellow-500 text-navy-800 p-1.5 rounded-full"><MapPin size={17} /></span>
             <span>PesanLokal<span className="text-yellow-500">.</span></span>
           </Link>
           <div className={`hidden lg:flex items-center gap-7 text-sm font-semibold mx-auto transition-colors ${!scrolled || navOnBlue ? 'text-navy-600' : 'text-blue-300'}`}>
             {NAV_LINKS.map((l) => (l.to
               ? <Link key={l.label} to={l.to} data-scramble className="link-sweep hover:text-yellow-500 transition-colors">{l.label}</Link>
-              : <a key={l.label} href={l.href} onClick={(e) => goSection(e, l.href)} data-scramble className="link-sweep inline-block hover:text-yellow-500 transition-colors">{l.label}</a>))}
+              : <a key={l.label} href={l.href} aria-current={activeSection === l.href ? "location" : undefined} onClick={(e) => goSection(e, l.href)} data-scramble className="link-sweep inline-block hover:text-yellow-500 transition-colors">{l.label}</a>))}
             <button
               type="button"
               onClick={() => setNavSearchOpen(true)}
@@ -505,7 +524,7 @@ export default function Landing() {
               const inner = <><span><span className="font-data text-xs text-yellow-500 mr-3">0{i + 1}</span>{l.label}</span><ArrowRight size={18} className="text-blue-300 transition-transform group-hover:translate-x-1" /></>;
               return l.to
                 ? <Link key={l.label} data-menu-item to={l.to} onClick={() => setMenuOpen(false)} className={cls}>{inner}</Link>
-                : <a key={l.label} data-menu-item href={l.href} onClick={(e) => goSection(e, l.href)} className={cls}>{inner}</a>;
+                : <a key={l.label} data-menu-item href={l.href} aria-current={activeSection === l.href ? "location" : undefined} onClick={(e) => goSection(e, l.href)} className={cls}>{inner}</a>;
             })}
           </nav>
           {!user && (

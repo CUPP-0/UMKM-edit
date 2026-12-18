@@ -216,7 +216,7 @@ router.get('/mine', requireAuth, async (req, res) => {
      FROM businesses b WHERE owner_id = $1 ORDER BY created_at DESC`,
     [req.user.id]
   );
-  res.json(rows);
+  res.json(rows.map(({ owner_id_doc, owner_face_doc, owner_nik, owner_birth_date, owner_address, ...business }) => business));
 });
 
 router.get('/:id', publicLimiter, async (req, res) => {
@@ -280,10 +280,15 @@ router.post('/:id/reviews', reviewLimiter, optionalAuth, async (req, res) => {
   const moderationStatus = (await getSettings()).reviewMod ? 'pending' : 'published';
   const { rows } = await query(
     `INSERT INTO reviews (business_id, user_id, author_name, author_email, rating, comment, moderation_status)
-     SELECT id, $7, COALESCE($2, $8), COALESCE($3, $9), $4, $5, $6
+     SELECT id, $7, $2, $3, $4, $5, $6
      FROM businesses WHERE id = $1 AND status = 'approved' AND NOT suspended AND NOT auto_hidden
+     ON CONFLICT (business_id, user_id) DO UPDATE SET
+       rating = EXCLUDED.rating, comment = EXCLUDED.comment, created_at = NOW(),
+       author_name = EXCLUDED.author_name, author_email = EXCLUDED.author_email,
+       moderation_status = EXCLUDED.moderation_status, moderated_by = NULL,
+       moderated_at = NULL, moderation_note = NULL
      RETURNING id, business_id, user_id, author_name AS user_name, rating, comment, created_at, moderation_status`,
-    [req.params.id, name || null, email || null, rating, comment, moderationStatus, req.user?.id ?? null, req.user?.name ?? null, req.user?.email ?? null]
+    [req.params.id, name || null, email || null, rating, comment, moderationStatus, req.user?.id ?? null]
   );
   if (!rows[0]) return res.status(404).json({ message: 'Usaha tidak ditemukan' });
   res.status(201).json(rows[0]);

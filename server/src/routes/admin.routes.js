@@ -48,7 +48,7 @@ router.get('/businesses', async (_req, res) => {
      ORDER BY CASE WHEN $1 AND EXISTS (SELECT 1 FROM reports r WHERE r.business_id = b.id AND r.status = 'open') THEN 0 ELSE 1 END,
        b.created_at, b.id`, [settings.reportFirst]
   );
-  res.json(rows.map(({ display_status, ...business }) => ({ ...business, status: display_status })));
+  res.json(rows.map(({ display_status, owner_id_doc, owner_face_doc, owner_nik, owner_birth_date, owner_address, ...business }) => ({ ...business, status: display_status })));
 });
 
 router.get('/reviews', async (req, res) => {

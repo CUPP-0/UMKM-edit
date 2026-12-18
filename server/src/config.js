@@ -44,6 +44,9 @@ export function smtpConfig() {
   const local = ['localhost', '127.0.0.1', '::1', '[::1]'].includes(host.toLowerCase());
   const user = process.env.SMTP_USER;
   const pass = process.env.SMTP_PASS;
+  if (host.toLowerCase() === 'smtp-relay.brevo.com' && (!user?.trim() || !pass?.trim())) {
+    throw new Error('Isi SMTP_USER dengan login SMTP Brevo dan SMTP_PASS dengan SMTP key.');
+  }
   if (Boolean(user) !== Boolean(pass)) throw new Error('SMTP_USER dan SMTP_PASS harus diisi bersamaan.');
   return {
     from,
