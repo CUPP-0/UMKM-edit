@@ -386,9 +386,8 @@ export default function Landing() {
             </form>
           ) : (
             <>
-<Link to="/" aria-current={!activeSection ? "location" : undefined} className="flex items-center gap-2 font-heading font-extrabold text-lg shrink-0">
-            <span className="bg-yellow-500 text-navy-800 p-1.5 rounded-full"><MapPin size={17} /></span>
-            <span>PesanLokal<span className="text-yellow-500">.</span></span>
+<Link to="/" aria-current={!activeSection ? "location" : undefined} className="flex items-center shrink-0" aria-label="PesanLokal">
+            <img src="/pesanlokal-logo.svg" alt="PesanLokal" className="h-10 w-auto max-w-[230px] object-contain" />
           </Link>
           <div className={`hidden lg:flex items-center gap-7 text-sm font-semibold mx-auto transition-colors ${!scrolled || navOnBlue ? 'text-navy-600' : 'text-blue-300'}`}>
             {NAV_LINKS.map((l) => (l.to
