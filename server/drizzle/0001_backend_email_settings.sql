@@ -82,11 +82,43 @@ DO $$ BEGIN
 EXCEPTION WHEN duplicate_object THEN NULL;
 END $$;--> statement-breakpoint
 CREATE INDEX IF NOT EXISTS "idx_reviews_moderation_created" ON "reviews" USING btree ("moderation_status","created_at");--> statement-breakpoint
-DO $$ BEGIN
-  ALTER TABLE "users" ADD CONSTRAINT "users_email_key" UNIQUE("email");
-EXCEPTION WHEN duplicate_object THEN NULL;
-END $$;--> statement-breakpoint
-ALTER TABLE "reviews" ADD CONSTRAINT "reviews_moderation_status_check" CHECK ("reviews"."moderation_status" IN ('pending', 'published', 'rejected'));
+DO $
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conname = 'users_email_key'
+      AND conrelid = 'users'::regclass
+  ) THEN
+    -- A previous partial migration may have created the unique index
+    -- before failing. Attach that index instead of trying to recreate it.
+    IF EXISTS (
+      SELECT 1
+      FROM pg_class i
+      JOIN pg_namespace n ON n.oid = i.relnamespace
+      WHERE i.relname = 'users_email_key'
+        AND n.nspname = current_schema()
+        AND i.relkind = 'i'
+    ) THEN
+      ALTER TABLE "users"
+        ADD CONSTRAINT "users_email_key" UNIQUE USING INDEX "users_email_key";
+    ELSE
+      ALTER TABLE "users"
+        ADD CONSTRAINT "users_email_key" UNIQUE("email");
+    END IF;
+  END IF;
+END $;--> statement-breakpoint
+DO $
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conname = 'reviews_moderation_status_check'
+      AND conrelid = 'reviews'::regclass
+  ) THEN
+    ALTER TABLE "reviews"
+      ADD CONSTRAINT "reviews_moderation_status_check"
+      CHECK ("reviews"."moderation_status" IN ('pending', 'published', 'rejected'));
+  END IF;
+END $;
 --> statement-breakpoint
 -- Match the baseline: only Express's PostgreSQL role may access these tables.
 -- Keep references relative to search_path so migrations also work in isolated test schemas.
