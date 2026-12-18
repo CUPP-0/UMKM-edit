@@ -146,8 +146,8 @@ export default function SiteFooter() {
         <div className="mt-8 border-t border-white/10 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-blue-300">
           <span>© 2026 PesanLokal — Techcomfest 2027</span>
           <div className="flex flex-wrap items-center gap-5">
-            <a href="#" data-scramble className="hover:text-yellow-400 transition-colors">Kebijakan Privasi</a>
-            <a href="#" data-scramble className="hover:text-yellow-400 transition-colors">Syarat & Ketentuan</a>
+            <a href="/privasi" data-scramble className="hover:text-yellow-400 transition-colors">Kebijakan Privasi</a>
+            <a href="/syarat" data-scramble className="hover:text-yellow-400 transition-colors">Syarat & Ketentuan</a>
             <button type="button" onClick={toTop} className="inline-flex items-center gap-1 font-semibold text-blue-50 hover:text-yellow-400 transition-colors">
               Kembali ke atas <ArrowUp size={13} />
             </button>

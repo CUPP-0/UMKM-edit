@@ -8,6 +8,7 @@ import bcrypt from 'bcrypt';
 
 test('PesanLokal core workflows use PostgreSQL across roles', { timeout: 25_000 }, async t => {
   assert.ok(process.env.TEST_DATABASE_URL, 'Set TEST_DATABASE_URL to a disposable PostgreSQL database');
+  process.env.OWNER_DATA_KEY = 'ab'.repeat(32);
   const schema = `test_${randomUUID().replaceAll('-', '')}`;
   const fixture = new pg.Pool({ connectionString: process.env.TEST_DATABASE_URL });
   await fixture.query(`CREATE SCHEMA ${schema}`);
@@ -41,7 +42,7 @@ test('PesanLokal core workflows use PostgreSQL across roles', { timeout: 25_000 
     'email_verifications', 'favorites', 'platform_settings', 'reports', 'reviews', 'users',
   ]);
   const { rows: [journal] } = await pool.query('SELECT COUNT(*)::int AS count FROM __drizzle_migrations');
-  assert.equal(journal.count, 3);
+  assert.equal(journal.count, 8);
   const server = app.listen(0, '127.0.0.1');
   await once(server, 'listening');
   t.after(() => { server.close(); });
@@ -62,13 +63,17 @@ test('PesanLokal core workflows use PostgreSQL across roles', { timeout: 25_000 
   };
   await api('/health', 200);
   const owner = await api('/auth/login', 200, { method: 'POST', body: { phone: '081234000001', password } });
+  await api("/auth/login", 200, { method: "POST", body: { phone: "+62 812-34000001", password } });
   assert.equal(owner.user.name, 'Legacy owner', 'Migration preserves existing account data and login');
-  await api('/auth/register', 409, { method: 'POST', body: { name: 'Duplikat', phone: '081234000001', email: 'duplicate@example.test', password } });
+  await api("/auth/register", 400, { method: "POST", body: { name: "Owner", phone: "081234000088", email: "owner88@example.test", password } });
+  await api('/auth/register', 409, { method: 'POST', body: { consent: true, name: 'Duplikat', phone: '081234000001', email: 'duplicate@example.test', password } });
   const buyer = await fixtureAccount('Buyer', '081234000002');
   const operator = await fixtureAccount('Operator', '081234000003');
   await pool.query("UPDATE users SET role = 'admin' WHERE id = $1", [operator.user.id]);
 
   const business = {
+    owner_nik: '1234567890123456', owner_address: 'Jalan Uji 10', owner_birth_date: '1990-01-01',
+    owner_face_doc: 'data:image/png;base64,YQ==',
     name: 'Warung Rawon Lokal', category: 'kuliner', subcategory: 'Warung',
     description: 'Rawon lokal dengan pilihan lauk khas Jawa Timur.',
     latitude: -7.978, longitude: 112.631, phone: '081234987654',
@@ -87,7 +92,7 @@ test('PesanLokal core workflows use PostgreSQL across roles', { timeout: 25_000 
   assert.equal(created.status, 'pending');
   assert.equal((await api('/auth/me', 200, { token: owner.token })).landing, '/');
   await api(path, 404);
-  await api(`${path}/reviews`, 404, { method: 'POST', token: buyer.token, body: { rating: 5 } });
+  await api(`${path}/reviews`, 404, { method: 'POST', token: buyer.token, body: { name: 'Pembeli', email: 'buyer@example.test', rating: 5, comment: 'Ulasan uji' } });
   await api(`/favorites/${created.id}`, 404, { method: 'PUT', token: buyer.token });
   await api(statusPath, 403, { method: 'PATCH', token: owner.token, body: { status: 'approved' } });
   await api(statusPath, 200, { method: 'PATCH', token: operator.token, body: { status: 'approved' } });
@@ -108,8 +113,8 @@ test('PesanLokal core workflows use PostgreSQL across roles', { timeout: 25_000 
   assert.deepEqual(await api('/favorites', 200, { token: owner.token }), []);
   await api(favoritePath, 204, { method: 'DELETE', token: buyer.token });
 
-  await api(`${path}/reviews`, 201, { method: 'POST', token: buyer.token, body: { rating: 4 } });
-  await api(`${path}/reviews`, 201, { method: 'POST', token: buyer.token, body: { rating: 5 } });
+  await api(`${path}/reviews`, 201, { method: 'POST', token: buyer.token, body: { name: 'Pembeli', email: 'buyer@example.test', rating: 4, comment: 'Ulasan uji' } });
+  await api(`${path}/reviews`, 201, { method: 'POST', token: buyer.token, body: { name: 'Pembeli', email: 'buyer@example.test', rating: 5, comment: 'Ulasan uji' } });
   assert.deepEqual((await api(`${path}/reviews`, 200)).map(r => r.rating), [5]);
 
   await api(`${path}/metrics`, 204, { method: 'POST', body: { kind: 'view' } });

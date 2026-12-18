@@ -2,7 +2,7 @@ import { Router } from 'express';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import rateLimit from 'express-rate-limit';
-import { and, count, eq, lt, sql } from 'drizzle-orm';
+import { and, count, eq, inArray, lt, sql } from 'drizzle-orm';
 import { db } from '../db.js';
 import { jwtSecret, otpConfig } from '../config.js';
 import { businesses, emailVerifications, users } from '../db/schema.js';
@@ -117,6 +117,8 @@ router.post('/register', authLimiter, async (req, res) => {
   const phone = typeof req.body?.phone === 'string' ? req.body.phone.trim() : '';
   const name = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
   const email = normalizeEmail(req.body?.email);
+  if (req.body?.consent !== true) return res.status(400).json({ message: 'Setujui syarat dan pengelolaan data pribadi untuk membuat akun.' });
+  const consent = { consent_at: new Date(), consent_version: '2026-12-18' };
   // Semua pendaftaran publik membuat akun konsumen. Status pelaku usaha diberikan setelah usaha didaftarkan.
   const accountType = 'konsumen';
   if (!name || name.length > 100 || !PHONE_PATTERN.test(phone) || !validEmail(email)) {
@@ -146,14 +148,14 @@ router.post('/register', authLimiter, async (req, res) => {
         }
         if (pendingUser.email !== email) {
           await tx.delete(emailVerifications).where(eq(emailVerifications.user_id, pendingUser.id));
-          const [corrected] = await tx.update(users).set({ email, account_type: accountType }).where(eq(users.id, pendingUser.id)).returning();
+          const [corrected] = await tx.update(users).set({ email, account_type: accountType, ...consent }).where(eq(users.id, pendingUser.id)).returning();
           return corrected;
         }
         // Correct credentials recover SMTP failures or an expired signup; public signup remains a consumer account.
-        const [updatedPending] = await tx.update(users).set({ account_type: accountType }).where(eq(users.id, pendingUser.id)).returning();
+        const [updatedPending] = await tx.update(users).set({ account_type: accountType, ...consent }).where(eq(users.id, pendingUser.id)).returning();
         return updatedPending;
       }
-      const [created] = await tx.insert(users).values({ name, phone, email, password: hash, account_type: accountType }).returning();
+      const [created] = await tx.insert(users).values({ name, phone, email, password: hash, account_type: accountType, ...consent }).returning();
       return created;
     });
     // Keep the pending account on SMTP failure so /resend-otp can recover it.
@@ -286,7 +288,16 @@ router.post('/login', authLimiter, async (req, res) => {
     return res.status(400).json({ message: 'Nomor HP atau email dan password wajib diisi' });
   }
   try {
-    const [user] = await db.select().from(users).where(email ? eq(users.email, email) : eq(users.phone, phone)).limit(1);
+    let [user] = await db.select().from(users).where(email ? eq(users.email, email) : eq(users.phone, phone)).limit(1);
+    // Keep exact legacy matches. Never guess between duplicate local/international numbers.
+    if (!user && !email) {
+      const compact = phone.replace(/[ ()-]/g, '');
+      if (PHONE_PATTERN.test(compact)) {
+        const digits = compact.replace(/^(?:\+?62|0)/, '');
+        const matches = await db.select().from(users).where(inArray(users.phone, ['0'+digits, '62'+digits, '+62'+digits])).limit(2);
+        if (matches.length === 1) [user] = matches;
+      }
+    }
     if (!user || !(await bcrypt.compare(password, user.password))) return res.status(401).json({ message: 'Nomor HP, email, atau password salah' });
     if (user.suspended_at) return res.status(403).json({ message: 'Akun ditangguhkan' });
     // admin dikelola lewat server/.env, jadi tidak pernah diminta verifikasi email/OTP

@@ -7,6 +7,7 @@ import pg from 'pg';
 
 test('admin settings change real publication, moderation, reporting and visibility rules', { timeout: 30_000 }, async t => {
   assert.ok(process.env.TEST_DATABASE_URL, 'Set TEST_DATABASE_URL to a disposable PostgreSQL database');
+  process.env.OWNER_DATA_KEY = 'ab'.repeat(32);
   const schema = `admin_test_${randomUUID().replaceAll('-', '')}`;
   const fixture = new pg.Pool({ connectionString: process.env.TEST_DATABASE_URL });
   await fixture.query(`CREATE SCHEMA ${schema}`);
@@ -53,6 +54,9 @@ test('admin settings change real publication, moderation, reporting and visibili
   }
   const settings = body => api('/admin/settings', 200, { method: 'PATCH', token: admin, body });
   const business = {
+    owner_id_doc: 'data:image/png;base64,YQ==',
+    owner_nik: '1234567890123456', owner_address: 'Jalan Uji 10', owner_birth_date: '1990-01-01',
+    owner_face_doc: 'data:image/png;base64,YQ==',
     name: 'Warung Uji Pengaturan', category: 'kuliner', subcategory: 'Warung',
     description: 'Warung lokal untuk memastikan aturan moderasi benar-benar diterapkan.',
     latitude: -7.978, longitude: 112.631,
@@ -74,16 +78,15 @@ test('admin settings change real publication, moderation, reporting and visibili
   await api(`/admin/businesses/${first.id}/status`, 200, {
     method: 'PATCH', token: admin, body: { status: 'approved', checks: { location: true }, reason_codes: [] },
   });
-  const second = await api('/businesses', 201, { method: 'POST', token: owner, body: { ...business, name: 'Usaha Kedua Terpercaya' } });
-  assert.equal(second.status, 'approved');
+  await api('/businesses', 409, { method: 'POST', token: owner, body: { ...business, name: 'Usaha Kedua Terpercaya' } });
   const untrusted = await api('/businesses', 201, { method: 'POST', token: newcomer, body: { ...business, name: 'Usaha Pemilik Baru' } });
   assert.equal(untrusted.status, 'pending');
-  const edited = await api(`/businesses/${second.id}`, 200, { method: 'PUT', token: owner, body: { ...business, name: 'Usaha Diperbarui' } });
+  const edited = await api(`/businesses/${untrusted.id}`, 200, { method: 'PUT', token: newcomer, body: { ...business, name: 'Usaha Diperbarui' } });
   assert.equal(edited.status, 'pending', 'Editing a business still requires another review');
 
   const path = `/businesses/${first.id}`;
   await settings({ reviewMod: true });
-  const review = await api(`${path}/reviews`, 201, { method: 'POST', token: buyer, body: { rating: 5, comment: 'Bagus' } });
+  const review = await api(`${path}/reviews`, 201, { method: 'POST', token: buyer, body: { name: 'Pembeli', email: 'buyer@example.test', rating: 5, comment: 'Bagus' } });
   assert.equal(review.moderation_status, 'pending');
   assert.deepEqual(await api(`${path}/reviews`, 200), []);
   assert.equal((await api(path, 200)).rating, null);
@@ -97,7 +100,7 @@ test('admin settings change real publication, moderation, reporting and visibili
   });
   assert.equal((await api(`${path}/reviews`, 200)).length, 1);
   assert.equal(Number((await api(path, 200)).rating), 5);
-  const updatedReview = await api(`${path}/reviews`, 201, { method: 'POST', token: buyer, body: { rating: 1, comment: 'Diubah' } });
+  const updatedReview = await api(`${path}/reviews`, 201, { method: 'POST', token: buyer, body: { name: 'Pembeli', email: 'buyer@example.test', rating: 1, comment: 'Diubah' } });
   assert.equal(updatedReview.id, review.id);
   assert.equal(updatedReview.moderation_status, 'pending', 'Editing a reviewed comment cannot bypass moderation');
   assert.equal((await api(path, 200)).reviews, 0);
@@ -115,7 +118,7 @@ test('admin settings change real publication, moderation, reporting and visibili
   });
   await settings({ reviewMod: false });
   assert.deepEqual(await api(`${path}/reviews`, 200), [], 'Disabling moderation does not publish rejected reviews');
-  assert.equal((await api(`${path}/reviews`, 201, { method: 'POST', token: buyer, body: { rating: 4 } })).moderation_status, 'published');
+  assert.equal((await api(`${path}/reviews`, 201, { method: 'POST', token: buyer, body: { name: 'Pembeli', email: 'buyer@example.test', rating: 4, comment: 'Ulasan uji' } })).moderation_status, 'published');
   await api(`${path}/reviews/mine`, 204, { method: 'DELETE', token: buyer });
 
   await settings({ autoHide: true });

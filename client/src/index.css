@@ -356,3 +356,8 @@ input:-webkit-autofill:focus {
 .pl-dest { width: 26px; height: 26px; border-radius: 50%; background: var(--color-danger); border: 3px solid #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(10, 20, 40, .35); }
 .leaflet-container { font-family: var(--font-body); background: #E9EEF2; }
 .leaflet-control-scale-line { border-color: var(--color-navy-700); color: var(--color-navy-700); background: rgba(255, 255, 255, .8); font-size: 10px; }
+
+a[aria-current="location"] {
+  box-shadow: 0 3px 0 #f8bf12;
+  padding-bottom: 4px;
+}

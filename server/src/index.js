@@ -41,8 +41,9 @@ try {
   await pool.query('SELECT 1');
   console.log('[DATABASE] Database PostgreSQL berhasil terhubung.');
 
-  await pool.query('SELECT email, email_verified_at, token_version FROM users LIMIT 0');
+  await pool.query('SELECT email, email_verified_at, token_version, consent_at, consent_version FROM users LIMIT 0');
   await pool.query('SELECT id FROM platform_settings LIMIT 0');
+  await pool.query('SELECT owner_face_doc, owner_address, owner_birth_date, owner_nik FROM businesses LIMIT 0');
   // admin dari ADMIN_* dibuat otomatis saat server menyala agar bisa langsung masuk tanpa langkah seeder terpisah
   if (process.env.ADMIN_EMAIL) {
     const seeded = await ensureAdmin(pool);

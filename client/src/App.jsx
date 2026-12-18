@@ -1,3 +1,4 @@
+import { Policy, CookieNotice } from './components/Policies.jsx';
 import { lazy, Suspense } from 'react';
 import { Routes, Route, Navigate, Link, useLocation } from 'react-router-dom';
 import { useAuth } from './context/AuthContext.jsx';
@@ -47,9 +48,12 @@ export default function App() {
     <>
       <SplashScreen />
       <InteractionLayer />
+      <CookieNotice />
       <div key={pathname}>
         <Suspense fallback={<div className="min-h-dvh bg-blue-50" aria-busy="true" />}>
         <Routes>
+          <Route path="/privasi" element={<Policy isPrivacy />} />
+          <Route path="/syarat" element={<Policy />} />
           <Route path="/" element={<Landing />} />
           <Route path="/explore" element={<ExploreMap />} />
           <Route path="/login" element={<Login />} />

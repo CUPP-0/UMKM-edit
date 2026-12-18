@@ -147,7 +147,7 @@ export default function Register() {
     if (!stepValid || !agree || loading || registerRetryIn > 0) return;
     setLoading(true);
     try {
-      const data = await register(form.name.trim(), form.phone.trim(), form.password, form.email.trim().toLowerCase());
+      const data = await register(form.name.trim(), form.phone.trim(), form.password, form.email.trim().toLowerCase(), agree);
       beginVerification(data);
     } catch (err) {
       const data = err.response?.data;
@@ -361,22 +361,12 @@ export default function Register() {
                     />
                   </Field>
 
-                  <label className="flex items-start gap-2.5 cursor-pointer select-none">
-                    <button
-                      type="button"
-                      role="checkbox"
-                      aria-checked={agree}
-                      onClick={() => setAgree((v) => !v)}
-                      className={`mt-0.5 w-5 h-5 shrink-0 rounded-md border-2 flex items-center justify-center transition-colors ${
-                        agree ? 'bg-navy-800 border-navy-800 text-yellow-500' : 'border-blue-300 bg-white'
-                      }`}
-                    >
-                      {agree && <Check size={11} strokeWidth={3.5} />}
-                    </button>
-                    <span className="text-[11px] text-navy-500 leading-relaxed" onClick={() => setAgree((v) => !v)}>
-                      Saya setuju dengan <span className="font-bold text-navy-800">Syarat & Ketentuan</span> dan <span className="font-bold text-navy-800">Kebijakan Privasi</span> PesanLokal.
-                    </span>
-                  </label>
+                  <div className="flex items-start gap-3 text-xs leading-relaxed text-navy-700">
+                    <input type="checkbox" id="consent" required checked={agree} onChange={e => setAgree(e.target.checked)} className="mt-1 size-4 shrink-0 accent-navy-800" />
+                    <div><label htmlFor="consent">Saya menyetujui syarat penggunaan dan pengelolaan nama, nomor HP, serta email untuk akun dan verifikasi.</label>
+                      <p className="mt-1 font-bold"><a className="underline" href="/syarat" target="_blank" rel="noreferrer">Syarat &amp; Ketentuan</a> · <a className="underline" href="/privasi" target="_blank" rel="noreferrer">Kebijakan Privasi</a></p>
+                    </div>
+                  </div>
 
                   {serverError && <p className="text-danger text-xs font-semibold bg-danger/10 rounded-lg px-3 py-2.5">{serverError}</p>}
 
