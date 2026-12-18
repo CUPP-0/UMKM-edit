@@ -11,6 +11,8 @@ export const businessStatus = pgEnum('business_status', ['pending', 'approved', 
 export const reportStatus = pgEnum('report_status', ['open', 'resolved', 'dismissed']);
 
 export const users = pgTable('users', {
+  consent_at: time('consent_at'),
+  consent_version: text('consent_version'),
   id: serial('id').primaryKey(),
   name: varchar('name', { length: 100 }).notNull(),
   phone: varchar('phone', { length: 20 }).notNull(),

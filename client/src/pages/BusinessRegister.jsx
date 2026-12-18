@@ -271,36 +271,64 @@ export default function BusinessRegister() {
     );
   };
 
-  // isi alamat dari titik pin (OpenStreetMap Nominatim, tanpa API key)
-  const fillFromPin = async () => {
-    if (!pos) return setGeoMsg('Tandai pin dulu di peta.');
+  const [addressQuery, setAddressQuery] = useState('');
+  const [places, setPlaces] = useState([]);
+  const lastLookup = useRef(0);
+
+  function applyPlace(place, movePin) {
+    const a = place.address;
+    if (!a) throw new Error('Alamat tidak ditemukan');
+    if (movePin) {
+      const point = [Number(place.lat), Number(place.lon)];
+      setPin(point);
+      setFlyTo(point);
+      setAddressQuery(place.display_name);
+    }
+    const jakarta = /jakarta/i.test(a.city ?? '') && a.city_district;
+    setForm(f => ({
+      ...f,
+      address_detail: {
+        ...f.address_detail,
+        street: [a.road || a.pedestrian || a.footway || place.name, a.house_number].filter(Boolean).join(' No. '),
+        kelurahan: a.village || a.quarter || a.neighbourhood || a.hamlet || '',
+        kecamatan: a.suburb || a.municipality || a.district || (!jakarta && a.city_district) || '',
+        kota: (jakarta || a.city || a.town || a.county || a.regency) || '',
+        provinsi: (jakarta ? 'DKI Jakarta' : a.state) || '',
+        postal_code: /^\d{5}$/.test(a.postcode) ? a.postcode : '',
+        ...(movePin ? { rt_rw: '', landmark: '' } : {}),
+      },
+    }));
+    setPlaces([]);
+    setGeoMsg('Cek posisi pin dan lengkapi detail yang masih kosong, terutama nomor bangunan.');
+  }
+
+  async function lookup(reverse = false) {
+    if (geoBusy || (reverse && !pos)) return;
+    if (Date.now() - lastLookup.current < 1100) return setGeoMsg('Tunggu sebentar sebelum mencari lagi.');
+    lastLookup.current = Date.now();
     setGeoBusy(true);
+    setPlaces([]);
     setGeoMsg('');
     try {
-      const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${pos[0]}&lon=${pos[1]}&accept-language=id&addressdetails=1`);
-      const { address: a = {} } = await res.json();
-      // OSM Indonesia: village=kelurahan, suburb/municipality=kecamatan; di DKI city_district=kota adm. & city=provinsi
-      const isDki = /jakarta/i.test(a.city ?? '') && Boolean(a.city_district);
-      const rw = a.city_block?.match(/RW\s*0*(\d+)/i)?.[1];
-      setForm((f) => ({
-        ...f,
-        address_detail: {
-          ...f.address_detail,
-          street: f.address_detail.street || [a.road, a.house_number].filter(Boolean).join(' No. '),
-          kelurahan: a.village || a.neighbourhood || a.hamlet || f.address_detail.kelurahan,
-          kecamatan: a.suburb || a.municipality || a.district || f.address_detail.kecamatan,
-          kota: (isDki ? a.city_district : a.city || a.town || a.county || a.regency) || f.address_detail.kota,
-          provinsi: (isDki ? 'DKI Jakarta' : a.state) || f.address_detail.provinsi,
-          postal_code: a.postcode?.slice(0, 5) || f.address_detail.postal_code,
-        },
-      }));
-      setGeoMsg(`Alamat terisi dari peta${rw ? ` (terdeteksi RW ${rw.padStart(3, '0')})` : ''} — periksa & lengkapi nomor bangunan serta RT/RW.`);
+      const params = new URLSearchParams({
+        format: 'jsonv2', 'accept-language': 'id', addressdetails: 1,
+        ...(reverse ? { lat: pos[0], lon: pos[1] } : { q: addressQuery.trim(), countrycodes: 'id', limit: 5 }),
+      });
+      const response = await fetch(`https://nominatim.openstreetmap.org/${reverse ? 'reverse' : 'search'}?${params}`, { signal: AbortSignal.timeout(10000) });
+      if (!response.ok) throw new Error();
+      const result = await response.json();
+      if (reverse) applyPlace(result, false);
+      else {
+        const valid = result.filter(p => p.address && Number.isFinite(+p.lat) && Number.isFinite(+p.lon));
+        setPlaces(valid);
+        if (!valid.length) setGeoMsg('Alamat belum ditemukan. Coba nama jalan dan kota, atau gunakan GPS.');
+      }
     } catch {
-      setGeoMsg('Gagal mengambil alamat. Isi manual saja.');
+      setGeoMsg('Alamat belum bisa dimuat. Coba lagi atau tandai peta dan isi alamat secara manual.');
     } finally {
       setGeoBusy(false);
     }
-  };
+  }
 
   const copyMonday = () => setForm((f) => ({ ...f, open_hours: Object.fromEntries(DAYS.map((d) => [d.key, { ...f.open_hours.mon }])) }));
 
@@ -332,7 +360,7 @@ export default function BusinessRegister() {
       return;
     }
     localStorage.removeItem(draftKey);
-    refreshProfile().catch(() => {});
+    await refreshProfile().catch(() => {});
     setLoading(false);
     setDone(true);
   };
@@ -572,13 +600,28 @@ export default function BusinessRegister() {
             {step === 3 && (
               <>
                 <div>
+                  <label className="text-sm font-bold" htmlFor="address-search">Cari alamat atau nama tempat</label>
+                  <div className="mt-2 mb-3 flex gap-2">
+                    <input id="address-search" disabled={geoBusy} value={addressQuery} maxLength={200}
+                      onChange={ev => { setAddressQuery(ev.target.value); setPlaces([]); }}
+                      onKeyDown={ev => { if (ev.key === 'Enter') { ev.preventDefault(); if (addressQuery.trim().length >= 3) lookup(); } }}
+                      className="min-w-0 flex-1 rounded-xl border border-blue-200 bg-blue-50 p-3 text-sm"
+                      placeholder="Contoh: Jl. Pemuda, Semarang" />
+                    <button type="button" disabled={geoBusy || addressQuery.trim().length < 3} onClick={() => lookup()}
+                      className="rounded-xl bg-navy-800 text-white px-5 font-bold disabled:opacity-50">Cari</button>
+                  </div>
+                  {places.length > 0 && <ul className="divide-y divide-blue-100 rounded-xl border border-blue-200 mb-4">
+                    {places.map(place => <li key={place.place_id}><button type="button" className="p-3 w-full text-left text-sm hover:bg-blue-50"
+                      onClick={() => applyPlace(place, true)}>{place.display_name}</button></li>)}
+                  </ul>}
+                  <p role="status" className="text-xs mb-3 text-navy-600">{geoBusy ? 'Mencari lokasi…' : geoMsg || 'Pilih hasil untuk mengisi alamat dan memindahkan pin secara otomatis.'}</p>
                   <div className="flex flex-wrap items-center gap-2 mb-2">
                     <p className="text-xs font-bold text-navy-700 mr-auto">Titik lokasi di peta <span className="text-danger">*</span></p>
                     <button type="button" onClick={useMyLocation} disabled={geoBusy} className="flex items-center gap-1.5 text-[11px] font-bold text-navy-700 bg-blue-100 hover:bg-blue-200 px-3 py-1.5 rounded-full transition-colors">
                       <LocateFixed size={12} /> Pakai lokasi saya
                     </button>
-                    <button type="button" onClick={fillFromPin} disabled={geoBusy || !pos} className="flex items-center gap-1.5 text-[11px] font-bold text-navy-700 bg-blue-100 hover:bg-blue-200 disabled:opacity-50 px-3 py-1.5 rounded-full transition-colors">
-                      {geoBusy ? <Loader2 size={12} className="animate-spin" /> : <MapPin size={12} />} Isi alamat dari pin
+                    <button type="button" onClick={() => lookup(true)} disabled={geoBusy || !pos} className="flex items-center gap-1.5 text-[11px] font-bold text-navy-700 bg-blue-100 hover:bg-blue-200 disabled:opacity-50 px-3 py-1.5 rounded-full transition-colors">
+                      {geoBusy ? <Loader2 size={12} className="animate-spin" /> : <MapPin size={12} />} Perbarui alamat dari pin
                     </button>
                   </div>
                   <div className={`rounded-2xl overflow-hidden border-2 transition-colors ${e.pin ? 'border-danger' : pos ? 'border-success/60' : 'border-blue-200'}`}>
@@ -589,17 +632,10 @@ export default function BusinessRegister() {
                     </MapContainer>
                   </div>
                   <p className="text-[11px] text-navy-500 mt-1.5">Klik peta atau seret pin tepat ke pintu masuk usaha — titik ini dipakai konsumen untuk rute.</p>
-                  {geoMsg && <p className="text-[11px] font-semibold text-info mt-1">{geoMsg}</p>}
+
                   {e.pin && <p role="alert" className="flex items-center gap-1 text-[11px] font-semibold text-danger mt-1"><CircleAlert size={11} /> {e.pin}</p>}
                 </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <Field label="Latitude" htmlFor="f-lat">
-                    <TextInput id="f-lat" type="number" step="0.000001" value={form.latitude ?? ''} onChange={(ev) => ev.target.value !== '' && setForm((f) => ({ ...f, latitude: Number(ev.target.value), longitude: f.longitude ?? DEFAULT_CENTER[1] }))} onBlur={() => pos && setFlyTo([...pos])} placeholder="-6.236889" />
-                  </Field>
-                  <Field label="Longitude" htmlFor="f-lng">
-                    <TextInput id="f-lng" type="number" step="0.000001" value={form.longitude ?? ''} onChange={(ev) => ev.target.value !== '' && setForm((f) => ({ ...f, longitude: Number(ev.target.value), latitude: f.latitude ?? DEFAULT_CENTER[0] }))} onBlur={() => pos && setFlyTo([...pos])} placeholder="106.847275" />
-                  </Field>
-                </div>
+                <h3 className="font-bold text-sm text-navy-800">Periksa alamat usaha</h3>
                 <Field label="Nama jalan & nomor" htmlFor="f-street" required error={e.street}>
                   <TextInput id="f-street" icon={MapPin} value={form.address_detail.street} onChange={(ev) => setAddr('street', ev.target.value)} placeholder="cth. Jl. Tebet Barat Dalam V No. 1" error={e.street} />
                 </Field>

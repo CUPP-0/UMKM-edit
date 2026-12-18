@@ -37,7 +37,7 @@ test('admin seeder creates exactly one hashed, verified admin and is idempotent'
   assert.equal(changed.status, 'updated');
   const { rows: [synced] } = await pool.query("SELECT email, password FROM users WHERE role = 'admin'");
   assert.equal(synced.email, 'other@example.test');
-  assert.ok(await bcrypt.compare('admin-password-2027', synced.password));
+  assert.ok(await bcrypt.compare(env.ADMIN_PASSWORD, synced.password));
   assert.equal((await ensureAdmin(pool, env)).status, 'updated');
 
   const { rows } = await pool.query("SELECT * FROM users WHERE role = 'admin'");

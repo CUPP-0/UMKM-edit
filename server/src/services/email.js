@@ -3,7 +3,7 @@ import { smtpConfig } from '../config.js';
 
 export class EmailDeliveryError extends Error {
   constructor(cause) {
-    super('Email OTP belum bisa dikirim. Periksa konfigurasi SMTP backend, lalu kirim ulang OTP.', { cause });
+    super('Email OTP belum bisa dikirim. Coba kirim ulang dalam beberapa menit.', { cause });
     this.code = 'EMAIL_DELIVERY_FAILED';
     this.status = 503;
   }
