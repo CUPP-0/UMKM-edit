@@ -5,4 +5,4 @@ BEGIN
     RAISE EXCEPTION 'Ditemukan lebih dari satu akun admin. Ubah admin tambahan menjadi role user sebelum menjalankan migrasi ini.';
   END IF;
 END $$;--> statement-breakpoint
-CREATE UNIQUE INDEX "users_single_admin" ON "users" USING btree ("role") WHERE "users"."role" = 'admin';
+CREATE UNIQUE INDEX IF NOT EXISTS "users_single_admin" ON "users" USING btree ("role") WHERE "users"."role" = 'admin';
