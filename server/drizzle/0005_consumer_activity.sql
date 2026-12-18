@@ -1,4 +1,4 @@
-CREATE TABLE "consumer_business_visits" (
+CREATE TABLE IF NOT EXISTS "consumer_business_visits" (
   "user_id" integer NOT NULL,
   "business_id" integer NOT NULL,
   "last_visited" timestamptz NOT NULL DEFAULT now(),
@@ -9,4 +9,4 @@ CREATE TABLE "consumer_business_visits" (
   CONSTRAINT "consumer_business_visits_count_check" CHECK ("visit_count" > 0)
 );
 --> statement-breakpoint
-CREATE INDEX "idx_consumer_business_visits_recent" ON "consumer_business_visits" USING btree ("user_id", "last_visited");
+CREATE INDEX IF NOT EXISTS "idx_consumer_business_visits_recent" ON "consumer_business_visits" USING btree ("user_id", "last_visited");
