@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 450" role="img" aria-labelledby="title">
+<title id="title">PesanLokal</title>
+<rect width="1600" height="450" fill="none"/>
+<path d="M156 24C75 24 10 89 10 170c0 106 146 252 146 252s146-146 146-252C302 89 237 24 156 24Z" fill="#ffbd08"/>
+<path d="M77 126 98 88q5-9 16-9h89q11 0 16 9l22 38q8 14-3 26l-12 13q-12 12-25 1l-9-8q-11 17-27 17t-27-17q-11 17-27 17t-27-17l-9 8q-13 11-25-1l-12-13q-11-12-3-26Z" fill="#101c3b"/>
+<path d="M75 165h162v96q0 13-13 13h-37v-52q0-23-31-23t-31 23v52H88q-13 0-13-13Z" fill="#101c3b"/>
+<text x="325" y="292" font-family="Arial Rounded MT Bold, Nunito, Trebuchet MS, Arial, sans-serif" font-size="232" font-weight="900" letter-spacing="-12" fill="#101c3b">PesanLokal</text>
+<circle cx="1557" cy="270" r="39" fill="#ffbd08"/>
+</svg>
