@@ -213,7 +213,17 @@ export default function ExploreMap() {
     );
   }, []);
 
-  useEffect(() => { locate(false); }, [locate]);
+  // Saat halaman dibuka, cek izin yang sudah pernah diberikan tanpa memunculkan prompt baru.
+  useEffect(() => {
+    let active = true;
+    if (!navigator.permissions?.query) return undefined;
+    navigator.permissions.query({ name: 'geolocation' })
+      .then((permission) => {
+        if (active && permission.state === 'granted') locate(false);
+      })
+      .catch(() => {});
+    return () => { active = false; };
+  }, [locate]);
 
   useEffect(() => {
     setFavoritePlaces([]);
@@ -239,6 +249,34 @@ export default function ExploreMap() {
       });
     return () => controller.abort();
   }, [userPos]);
+
+  // Ambil lokasi aktual saat pengguna meminta rute. Izin yang sudah granted dipakai
+  // kembali tanpa meminta persetujuan berulang; lokasi terbaru juga jadi titik awal rute.
+  const getRouteWithLocation = useCallback((biz, mode) => {
+    if (!navigator.geolocation) {
+      flash('Browser ini tidak mendukung lokasi. Aktifkan lokasi perangkat atau gunakan Google Maps.');
+      return;
+    }
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const origin = [position.coords.latitude, position.coords.longitude];
+        setUserPos(origin);
+        setHasPreciseLocation(true);
+        setLocating(false);
+        getRoute(biz, mode, origin);
+      },
+      (error) => {
+        setLocating(false);
+        if (error.code === 1) {
+          flash('Izin lokasi belum diberikan. Izinkan akses lokasi untuk mendapatkan rute dari posisimu.');
+        } else {
+          flash('Lokasi belum berhasil dideteksi. Periksa GPS/perizinan browser lalu coba lagi.');
+        }
+      },
+      { enableHighAccuracy: true, maximumAge: 60000, timeout: 15000 }
+    );
+  }, [getRoute]);
 
   const sharedId = params.get('usaha');
   useEffect(() => {
@@ -301,7 +339,7 @@ export default function ExploreMap() {
     else { setPreview(biz); setSelected(null); }
   };
 
-  const getRoute = useCallback(async (biz, mode) => {
+  const getRoute = useCallback(async (biz, mode, origin = userPos) => {
     routeCtrl.current?.abort();
     const ctrl = new AbortController();
     routeCtrl.current = ctrl;
@@ -309,7 +347,7 @@ export default function ExploreMap() {
     setRouteError(null);
     setFocusStep(null);
     try {
-      const routes = await fetchRoutes(userPos, [biz.latitude, biz.longitude], mode, { signal: ctrl.signal });
+      const routes = await fetchRoutes(origin, [biz.latitude, biz.longitude], mode, { signal: ctrl.signal });
       if (!routes) {
         setRoute(null);
         setRouteError({ bizId: biz.id, message: 'Rute tidak ditemukan untuk moda ini. Coba moda lain atau buka Google Maps.' });
@@ -570,7 +608,7 @@ export default function ExploreMap() {
           active={selected?.id === biz.id}
           onHover={setHoveredId}
           onClick={() => onPick(biz)}
-          onRoute={(b) => { onPick(b, true); getRoute(b, routeMode); }}
+          onRoute={(b) => { onPick(b, true); getRouteWithLocation(b, routeMode); }}
         />
       ))}
       {q && searchLoading && (
@@ -690,7 +728,7 @@ export default function ExploreMap() {
               routeError={routeError}
               routeMode={routeMode}
               onRouteMode={setRouteMode}
-              onRoute={(biz, mode) => getRoute(biz, mode ?? routeMode)}
+              onRoute={(biz, mode) => getRouteWithLocation(biz, mode ?? routeMode)}
               onClearRoute={clearRoute}
               onPickAlt={pickAlt}
               onStartNav={startNav}
@@ -824,7 +862,7 @@ export default function ExploreMap() {
               dist={distanceKm(userPos, [preview.latitude, preview.longitude])}
               category={catOf(preview.category)}
               onDetail={() => select(preview)}
-              onRoute={() => { select(preview, { directions: true }); getRoute(preview, routeMode); }}
+              onRoute={() => { select(preview, { directions: true }); getRouteWithLocation(preview, routeMode); }}
               onClose={() => setPreview(null)}
             />
           )}
