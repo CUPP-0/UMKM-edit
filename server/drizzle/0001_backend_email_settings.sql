@@ -82,7 +82,7 @@ DO $$ BEGIN
 EXCEPTION WHEN duplicate_object THEN NULL;
 END $$;--> statement-breakpoint
 CREATE INDEX IF NOT EXISTS "idx_reviews_moderation_created" ON "reviews" USING btree ("moderation_status","created_at");--> statement-breakpoint
-DO $
+DO $$
 BEGIN
   IF NOT EXISTS (
     SELECT 1 FROM pg_constraint
@@ -106,8 +106,8 @@ BEGIN
         ADD CONSTRAINT "users_email_key" UNIQUE("email");
     END IF;
   END IF;
-END $;--> statement-breakpoint
-DO $
+END $$;--> statement-breakpoint
+DO $$
 BEGIN
   IF NOT EXISTS (
     SELECT 1 FROM pg_constraint
@@ -118,7 +118,7 @@ BEGIN
       ADD CONSTRAINT "reviews_moderation_status_check"
       CHECK ("reviews"."moderation_status" IN ('pending', 'published', 'rejected'));
   END IF;
-END $;
+END $$;
 --> statement-breakpoint
 -- Match the baseline: only Express's PostgreSQL role may access these tables.
 -- Keep references relative to search_path so migrations also work in isolated test schemas.
